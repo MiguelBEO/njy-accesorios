@@ -75,9 +75,8 @@ export function onCartUpdate(callback: () => void): () => void {
   return () => window.removeEventListener(CART_EVENT, handler)
 }
 
-const WA_NUMBER = '526181578134'
-
-export function checkoutWhatsApp(items: CartItem[], nombreCliente: string = '', telefono: string = ''): void {
+export function checkoutWhatsApp(items: CartItem[], nombreCliente: string = '', telefono: string = '', waNumber?: string): void {
+  const WA_NUMBER = waNumber || '526181578134'
   if (items.length === 0) return
 
   const lines: string[] = []

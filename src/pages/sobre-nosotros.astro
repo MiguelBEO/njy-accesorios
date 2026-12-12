@@ -1,58 +1,157 @@
 ---
 import Layout from '@/layouts/Layout.astro'
+import { getSetting } from '@/lib/db'
+
+const db = Astro.locals.runtime.env.DB
+const aboutContent1 = await getSetting(db, 'about_content_1') || 'Somos una marca personal mexicana. Seleccionamos cuidadosamente cada accesorio y producto de belleza pensando en ti, trabajando con proveedores de confianza para traerte lo mejor en estilo y calidad.'
+const aboutContent2 = await getSetting(db, 'about_content_2') || 'Desde collares y anillos hasta labiales y más, cada pieza en nuestro catálogo es elegida especialmente para que encuentres esos detalles que te hacen brillar. Creemos que la verdadera belleza está en los pequeños detalles.'
+const aboutMision = await getSetting(db, 'about_mision') || 'Seleccionar y ofrecer accesorios y productos de belleza accesibles y de calidad que realcen tu estilo único, con el toque cálido y personal que nos caracteriza.'
+const aboutVision = await getSetting(db, 'about_vision') || 'Ser la marca personal de accesorios y belleza de referencia en México, reconocida por nuestra curaduría cuidadosa y el amor que ponemos en cada detalle.'
+const aboutValores = await getSetting(db, 'about_valores') || 'Calidad en cada selección, amor por los detalles, calidez mexicana y la convicción de que todos merecen sentirse especiales.'
+const aboutQuote = await getSetting(db, 'about_quote') || 'La verdadera belleza está en los pequeños detalles — esos que te hacen brillar y te recuerdan lo increíble que eres.'
+const siteLogo = (await getSetting(db, 'site_logo')) || ''
 ---
 
 <Layout title="Sobre Nosotros - N&J Accesorios y Belleza">
-  <section class="py-8 md:py-16">
-    <div class="container-main">
-      <div class="max-w-3xl mx-auto text-center">
-        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-rose-300 to-gold-400 flex items-center justify-center text-white font-bold text-2xl shadow-lg mb-6">
+  <section class="relative overflow-hidden bg-gradient-to-b from-rose-50 to-cream-100 pt-10 md:pt-14 pb-8 md:pb-10">
+    <div class="absolute top-10 right-10 w-24 h-24 rounded-full bg-rose-200/20 blur-3xl animate-float"></div>
+    <div class="absolute bottom-10 left-10 w-32 h-32 rounded-full bg-gold-300/15 blur-3xl animate-float-delayed"></div>
+    <div class="container-main text-center relative z-10">
+      {siteLogo && siteLogo !== '/images/placeholder.svg' ? (
+        <div class="w-16 h-16 md:w-20 md:h-20 mx-auto rounded-full overflow-hidden bg-cream-50 ring-2 ring-rose-100/50 shadow-lg mb-5">
+          <img src={siteLogo} alt="N&J" class="w-full h-full object-contain p-1" />
+        </div>
+      ) : (
+        <div class="w-16 h-16 md:w-20 md:h-20 mx-auto rounded-full bg-gradient-to-br from-rose-300 to-gold-400 flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg mb-5">
           N&J
         </div>
-        <h1 class="font-display text-3xl md:text-5xl text-rose-800 mb-3">Sobre Nosotros</h1>
-        <p class="font-script text-xl md:text-2xl text-gold-600 mb-8">Detalles que te hacen brillar ✨</p>
+      )}
+      <h1 class="font-display text-3xl md:text-5xl text-rose-800 mb-2">Sobre Nosotros</h1>
+      <p class="font-display italic text-lg md:text-xl text-rose-500 mb-4">Detalles que te hacen brillar</p>
+      <span class="section-header-line mx-auto"></span>
+    </div>
+  </section>
 
-        <div class="text-left space-y-5 text-sm md:text-base text-[#2D2D2D]/70 leading-relaxed">
-          <p>
-            <strong class="text-rose-700">N&J Accesorios y Belleza</strong> nació del amor por los detalles
-            y la convicción de que cada persona merece sentirse especial. Somos una marca mexicana
-            dedicada a ofrecer accesorios y productos de belleza que realzan tu estilo único.
-          </p>
-
-          <p>
-            Desde collares y anillos hasta labiales y más, cada pieza es seleccionada cuidadosamente
-            pensando en ti. Creemos que la verdadera belleza está en los pequeños detalles —
-            esos que te hacen brillar y te recuerdan lo increíble que eres.
-          </p>
-
-          <p>
-            Nuestra misión es llevar alegría y estilo a tu día a día a través de productos accesibles,
-            de calidad y con el toque cálido que nos caracteriza como marca mexicana. Porque sabemos
-            que no necesitas una ocasión especial para consentirte.
-          </p>
-        </div>
-
-        <div class="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl p-5 border border-rose-50 shadow-sm">
-            <p class="font-display text-2xl text-gold-500 font-bold">🇲🇽</p>
-            <p class="text-sm font-medium text-[#2D2D2D] mt-1">Marca Mexicana</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-rose-50 shadow-sm">
-            <p class="font-display text-2xl text-gold-500 font-bold">🎀</p>
-            <p class="text-sm font-medium text-[#2D2D2D] mt-1">Calidad Superior</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-rose-50 shadow-sm col-span-2 md:col-span-1">
-            <p class="font-display text-2xl text-gold-500 font-bold">💕</p>
-            <p class="text-sm font-medium text-[#2D2D2D] mt-1">Hecho con Amor</p>
+  <section class="!py-6 md:!py-10">
+    <div class="container-main">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-sm border border-rose-50 p-5 md:p-6 relative">
+          <div class="hidden md:block absolute left-0 top-3 bottom-3 w-1 bg-gradient-to-b from-rose-300 via-gold-400 to-rose-300 rounded-full"></div>
+          <div class="text-left space-y-5 text-sm md:text-base text-rose-700 leading-relaxed md:pl-4">
+            <p><strong class="text-rose-800 font-semibold">N&J Accesorios y Belleza</strong> {aboutContent1}</p>
+            <p>{aboutContent2}</p>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="mt-10">
-          <a href="/productos" class="btn-primary text-sm no-underline inline-flex items-center gap-2">
-            Ver nuestros productos
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
+  <div class="container-main">
+    <div class="flex items-center gap-3 justify-center py-2 md:py-3">
+      <span class="w-12 h-px bg-gradient-to-r from-transparent via-rose-200 to-transparent"></span>
+      <span class="text-rose-300 text-lg">✦</span>
+      <span class="w-12 h-px bg-gradient-to-r from-transparent via-rose-200 to-transparent"></span>
+    </div>
+  </div>
+
+  <section class="!py-6 md:!py-8 bg-white/50">
+    <div class="container-main">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-4 md:mb-5">
+          <span class="section-header-line"></span>
         </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+          <div class="bg-white rounded-xl md:rounded-2xl p-4 md:p-5 border border-rose-50 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div class="w-11 h-11 md:w-13 md:h-13 mx-auto rounded-xl bg-gradient-to-br from-rose-100 to-rose-200 flex items-center justify-center text-xl md:text-2xl mb-2 md:mb-3 shadow-sm">🎯</div>
+            <h3 class="font-display text-base md:text-lg text-rose-800 font-semibold mb-2">Misión</h3>
+            <p class="text-xs md:text-sm text-rose-600 leading-relaxed">{aboutMision}</p>
+          </div>
+          <div class="bg-white rounded-xl md:rounded-2xl p-4 md:p-5 border border-rose-50 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div class="w-11 h-11 md:w-13 md:h-13 mx-auto rounded-xl bg-gradient-to-br from-gold-100 to-gold-200 flex items-center justify-center text-xl md:text-2xl mb-2 md:mb-3 shadow-sm">👁️</div>
+            <h3 class="font-display text-base md:text-lg text-rose-800 font-semibold mb-2">Visión</h3>
+            <p class="text-xs md:text-sm text-rose-600 leading-relaxed">{aboutVision}</p>
+          </div>
+          <div class="bg-white rounded-xl md:rounded-2xl p-4 md:p-5 border border-rose-50 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div class="w-11 h-11 md:w-13 md:h-13 mx-auto rounded-xl bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center text-xl md:text-2xl mb-2 md:mb-3 shadow-sm">💎</div>
+            <h3 class="font-display text-base md:text-lg text-rose-800 font-semibold mb-2">Valores</h3>
+            <p class="text-xs md:text-sm text-rose-600 leading-relaxed">{aboutValores}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-main">
+    <div class="flex items-center gap-3 justify-center py-2 md:py-3">
+      <span class="w-12 h-px bg-gradient-to-r from-transparent via-gold-300 to-transparent"></span>
+      <span class="text-gold-300 text-lg">✦</span>
+      <span class="w-12 h-px bg-gradient-to-r from-transparent via-gold-300 to-transparent"></span>
+    </div>
+  </div>
+
+  <section class="!py-6 md:!py-10">
+    <div class="container-main">
+      <div class="max-w-3xl mx-auto">
+        <div class="relative bg-rose-50/60 rounded-2xl md:rounded-3xl p-6 md:p-8 border border-rose-100/50 shadow-sm">
+          <span class="absolute top-3 left-4 md:top-4 md:left-6 text-4xl md:text-7xl text-rose-300 font-display leading-none select-none" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>"</span>
+          <p class="font-display italic text-base md:text-2xl text-rose-700 leading-relaxed relative z-10 px-4 md:px-8 py-2">
+            {aboutQuote}
+          </p>
+          <span class="absolute bottom-3 right-4 md:bottom-4 md:right-6 text-4xl md:text-7xl text-rose-300 font-display leading-none select-none" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>"</span>
+          <div class="flex items-center justify-center gap-2 mt-4">
+            <span class="w-8 h-0.5 rounded-full bg-rose-200"></span>
+            <span class="text-xs text-rose-400 font-script">N&J Accesorios</span>
+            <span class="w-8 h-0.5 rounded-full bg-rose-200"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="!py-6 md:!py-10 bg-white/50">
+    <div class="container-main">
+      <div class="max-w-3xl mx-auto text-center">
+        <div class="section-header !mb-4 md:!mb-6">
+          <span class="section-header-line"></span>
+          <h2 class="section-title">Nuestra Promesa</h2>
+          <p class="text-xs md:text-sm text-rose-500 mt-1">Lo que nos distingue</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+          <div class="bg-white rounded-xl md:rounded-2xl p-3 md:p-4 border border-rose-50 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <span class="text-2xl md:text-4xl block mb-1">🇲🇽</span>
+            <p class="text-xs md:text-sm font-semibold text-gray-800 mt-1 md:mt-2">Marca Mexicana</p>
+            <p class="text-[10px] md:text-xs text-rose-500 mt-0.5">100% mexicana</p>
+          </div>
+          <div class="bg-white rounded-xl md:rounded-2xl p-3 md:p-4 border border-rose-50 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <span class="text-2xl md:text-4xl block mb-1">🎀</span>
+            <p class="text-xs md:text-sm font-semibold text-gray-800 mt-1 md:mt-2">Calidad Superior</p>
+            <p class="text-[10px] md:text-xs text-rose-500 mt-0.5">Seleccionado a mano</p>
+          </div>
+          <div class="bg-white rounded-xl md:rounded-2xl p-3 md:p-4 border border-rose-50 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <span class="text-2xl md:text-4xl block mb-1">💕</span>
+            <p class="text-xs md:text-sm font-semibold text-gray-800 mt-1 md:mt-2">Hecho con Amor</p>
+            <p class="text-[10px] md:text-xs text-rose-500 mt-0.5">Con pasión y cariño</p>
+          </div>
+          <div class="bg-white rounded-xl md:rounded-2xl p-3 md:p-4 border border-rose-50 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <span class="text-2xl md:text-4xl block mb-1">📦</span>
+            <p class="text-xs md:text-sm font-semibold text-gray-800 mt-1 md:mt-2">Envío Local</p>
+            <p class="text-[10px] md:text-xs text-rose-500 mt-0.5">En Durango</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="!py-8 md:!py-12 bg-gradient-to-r from-rose-50 to-cream-100">
+    <div class="container-main text-center">
+      <div class="max-w-lg mx-auto">
+        <span class="text-3xl md:text-4xl block mb-3">✨</span>
+        <h2 class="font-display text-2xl md:text-3xl text-rose-800 mb-3">¿Lista para brillar?</h2>
+        <p class="text-sm text-rose-600 mb-6">Descubre nuestra colección y encuentra los detalles perfectos para ti.</p>
+        <a href="/productos" class="btn-primary text-sm no-underline inline-flex items-center gap-2 shadow-lg hover:shadow-xl transition-all">
+          Ver nuestros productos
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
     </div>
   </section>

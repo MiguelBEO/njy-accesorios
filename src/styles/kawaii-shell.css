@@ -1,0 +1,62 @@
+/* ===== Reskin kawaii global: Navbar (header) ===== */
+header[class*="bg-cream-100"]{
+  background:rgba(253,237,238,.96)!important;
+  border-bottom:1px solid #F2B7CC!important;
+}
+header[class*="bg-cream-100"] .font-display,
+header[class*="bg-cream-100"] .text-rose-800{color:#3A2B30!important}
+header[class*="bg-cream-100"] .font-script,
+header[class*="bg-cream-100"] .text-gold-600{color:#B8912B!important}
+header[class*="bg-cream-100"] .nav-link,
+header[class*="bg-cream-100"] a[href="/"]{color:#3A2B30!important}
+header[class*="bg-cream-100"] a:hover{color:#EF5C8E!important}
+header .nav-link::after{background:linear-gradient(90deg,#F58BB4,#D4AF37)!important}
+/* Menú móvil Navbar */
+#menu-drawer{background:#FFF8F0!important;border-right:1px solid #F2B7CC!important}
+#menu-drawer .text-rose-800{color:#3A2B30!important}
+#menu-drawer .text-gold-600{color:#B8912B!important}
+#menu-drawer a{color:#3A2B30!important}
+#menu-drawer a:hover{color:#EF5C8E!important;background:#FDE7EE!important}
+
+/* ===== Reskin kawaii global: Footer ===== */
+footer[class*="bg-rose-800"]{
+  background:linear-gradient(160deg,#C14A72,#9E3A5E)!important;
+}
+footer[class*="bg-rose-800"] h4,
+footer[class*="bg-rose-800"] .font-display,
+footer[class*="bg-rose-800"] strong,footer[class*="bg-rose-800"] .text-white{color:#ffffff!important}
+footer[class*="bg-rose-800"] .font-script{color:#ffd9e4!important}
+footer[class*="bg-rose-800"] a,
+footer[class*="bg-rose-800"] p,
+footer[class*="bg-rose-800"] .text-rose-200,
+footer[class*="bg-rose-800"] .text-rose-300,
+footer[class*="bg-rose-800"] .text-gold-300{color:#ffd9e4!important}
+footer[class*="bg-rose-800"] a:hover,
+footer[class*="bg-rose-800"] .text-gold-300:hover{color:#ffffff!important}
+footer[class*="bg-rose-800"] span[class*="bg-rose-700"]{
+  background:rgba(255,255,255,.16)!important;
+  color:#ffd9e4!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+}
+footer[class*="bg-rose-800"] a[class*="bg-gold-500"]{
+  background:linear-gradient(120deg,#B8912B,#D4AF37)!important;
+  color:#fff!important;
+}
+footer[class*="bg-rose-800"] a[class*="bg-gold-500"]:hover{
+  background:linear-gradient(120deg,#C9A231,#E0BE5A)!important;
+}
+
+/* ===== MobileTabBar ===== */
+nav[class*="bg-cream-100"]{
+  background:rgba(255,249,243,.97)!important;
+  border-top:1px solid #F2B7CC!important;
+}
+nav[class*="bg-cream-100"] a,
+nav[class*="bg-cream-100"] button{color:#8A6670!important}
+nav[class*="bg-cream-100"] a:hover,
+nav[class*="bg-cream-100"] button:hover,
+nav[class*="bg-cream-100"] a.active,
+nav[class*="bg-cream-100"] button.active{color:#EF5C8E!important}
+nav[class*="bg-cream-100"] #cart-tab-badge{
+  background:linear-gradient(135deg,#EF5C8E,#F58BB4)!important;
+}

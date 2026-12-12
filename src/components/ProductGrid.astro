@@ -4,9 +4,10 @@ import ProductCard from './ProductCard.astro'
 
 export interface Props {
   productos: Product[]
+  whatsapp?: string
 }
 
-const { productos } = Astro.props
+const { productos, whatsapp = '526181578134' } = Astro.props
 ---
 
 {productos.length === 0 ? (
@@ -17,7 +18,7 @@ const { productos } = Astro.props
 ) : (
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
     {productos.map(producto => (
-      <ProductCard producto={producto} />
+      <ProductCard producto={producto} whatsapp={whatsapp} />
     ))}
   </div>
 )}

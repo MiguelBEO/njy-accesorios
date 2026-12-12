@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 
-interface Product { id: number; slug: string; title: string; precio: number; categoria: string; imagen: string; destacado: number; created_at: string }
+interface Product { id: number; slug: string; title: string; precio: number; categoria: string; imagen: string; destacado: number; presale: number; agotado: number; created_at: string }
 
 interface Props {
   onNew: () => void
@@ -15,13 +15,13 @@ export default function ProductList({ onNew, onEdit }: Props) {
 
   const load = () => {
     setLoading(true)
-    fetch('/api/products').then(r => r.json()).then(setProducts).catch(() => {}).finally(() => setLoading(false))
+    fetch('/api/products').then(r => r.json()).then(data => setProducts(Array.isArray(data) ? data : data.products || [])).catch(() => {}).finally(() => setLoading(false))
   }
 
   useEffect(() => { load() }, [])
 
   const handleDelete = async (slug: string, title: string) => {
-    if (!confirm(`¿Eliminar "${title}"? Esta acción no se puede deshacer.`)) return
+    if (!confirm(`🗑️ ¿Eliminar "${title}"?\n\nEsta acción no se puede deshacer. ¿Estás segura?`)) return
     setDeleting(slug)
     await fetch(`/api/products/${slug}`, { method: 'DELETE' })
     setDeleting(null)
@@ -103,7 +103,9 @@ export default function ProductList({ onNew, onEdit }: Props) {
                   <th style={{ padding: '12px 16px', textAlign: 'left', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>Producto</th>
                   <th style={{ padding: '12px 16px', textAlign: 'left', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>Categoría</th>
                   <th style={{ padding: '12px 16px', textAlign: 'right', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>Precio</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'center', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>Destacado</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'center', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>⭐</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'center', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>🔄</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'center', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>❌</th>
                   <th style={{ padding: '12px 16px', textAlign: 'center', color: '#8B3A4F', fontWeight: 600, fontSize: 12, letterSpacing: '0.5px', textTransform: 'uppercase' }}>Acciones</th>
                 </tr>
               </thead>
@@ -127,6 +129,12 @@ export default function ProductList({ onNew, onEdit }: Props) {
                     <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 700, color: '#D4AF37' }}>${p.precio}</td>
                     <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                       {p.destacado ? <span style={{ fontSize: 16 }}>⭐</span> : <span style={{ color: '#F5E1E4', fontSize: 16 }}>☆</span>}
+                    </td>
+                    <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                      {p.presale ? <span style={{ fontSize: 16 }}>🔄</span> : <span style={{ color: '#F5E1E4', fontSize: 16 }}>○</span>}
+                    </td>
+                    <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                      {p.agotado ? <span style={{ fontSize: 16 }}>❌</span> : <span style={{ color: '#F5E1E4', fontSize: 16 }}>○</span>}
                     </td>
                     <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>

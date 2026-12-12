@@ -24,11 +24,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   try {
     const body = await request.json()
-    const slug = body.slug || body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+    const slug = body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     const success = await createCategory(db, {
       slug,
       title: body.title,
       descripcion: body.descripcion || '',
+      icon: body.icon || '💎',
     })
 
     if (success) {

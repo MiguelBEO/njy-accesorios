@@ -6,6 +6,14 @@ interface Props {
   onCancel: () => void
 }
 
+const EMOJIS = [
+  '💎', '💍', '💄', '✨', '📿', '🎀', '🌸', '🦋', '👑', '👜',
+  '💅', '🌺', '🐚', '🌙', '⭐', '🍫', '🧴', '💋', '👗', '👒',
+  '🧶', '🎨', '🌟', '💫', '🌈', '🌷', '🌻', '🍀', '🎵', '🎶',
+  '💝', '💖', '🪞', '🧿', '🔮', '🫧', '🎭', '👘', '🥻', '🧣',
+  '🕶️', '⌚', '💎', '🪷', '🌊', '🔥', '❄️', '🍃',
+]
+
 export default function CategoryForm({ slug, onSave, onCancel }: Props) {
   const isEdit = !!slug
   const [loading, setLoading] = useState(isEdit)
@@ -13,15 +21,16 @@ export default function CategoryForm({ slug, onSave, onCancel }: Props) {
   const [error, setError] = useState('')
 
   const [title, setTitle] = useState('')
-  const [catSlug, setCatSlug] = useState('')
+  const [icon, setIcon] = useState('💎')
   const [descripcion, setDescripcion] = useState('')
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
 
   useEffect(() => {
     if (isEdit && slug) {
       fetch(`/api/categories/${slug}`).then(r => r.json()).then(c => {
         if (c.error) { setError(c.error); return }
         setTitle(c.title)
-        setCatSlug(c.slug)
+        setIcon(c.icon || '💎')
         setDescripcion(c.descripcion || '')
       }).catch(() => setError('Error al cargar')).finally(() => setLoading(false))
     }
@@ -32,8 +41,8 @@ export default function CategoryForm({ slug, onSave, onCancel }: Props) {
     setSaving(true)
     setError('')
 
-    const body: any = { title, descripcion }
-    if (!isEdit) body.slug = catSlug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+    const body: any = { title, descripcion, icon }
+    if (!isEdit) body.slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
     try {
       let res: Response
@@ -101,13 +110,50 @@ export default function CategoryForm({ slug, onSave, onCancel }: Props) {
           <input style={inputStyle} value={title} onChange={e => setTitle(e.target.value)} placeholder="Ej: Collares" required />
         </div>
 
-        {!isEdit && (
-          <div style={{ marginBottom: 20 }}>
-            <label style={labelStyle}>SLUG (URL)</label>
-            <input style={inputStyle} value={catSlug} onChange={e => setCatSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="Ej: collares" />
-            <p style={{ fontSize: 11, color: '#C05A7A', marginTop: 4 }}>Se generará automáticamente si se deja vacío</p>
+        <div style={{ marginBottom: 20 }}>
+          <label style={labelStyle}>ICONO / EMOJI</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              style={{
+                width: 48, height: 48, borderRadius: 12, border: '2px solid #E8A0B4',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 24, cursor: 'pointer', background: '#FFF5F6',
+                transition: 'border-color 0.2s',
+              }}
+              onMouseEnter={e => e.currentTarget.style.borderColor = '#D4AF37'}
+              onMouseLeave={e => e.currentTarget.style.borderColor = '#E8A0B4'}
+            >
+              {icon}
+            </div>
+            <span style={{ fontSize: 13, color: '#C05A7A' }}>Haz clic para elegir un emoji</span>
           </div>
-        )}
+          {showEmojiPicker && (
+            <div style={{
+              marginTop: 10, padding: 12, background: '#FFFCF7', borderRadius: 12,
+              border: '1px solid #F5E1E4', display: 'flex', flexWrap: 'wrap', gap: 4,
+              maxHeight: 180, overflowY: 'auto',
+            }}>
+              {EMOJIS.map(e => (
+                <button
+                  key={e}
+                  type="button"
+                  onClick={() => { setIcon(e); setShowEmojiPicker(false) }}
+                  style={{
+                    width: 36, height: 36, borderRadius: 8, border: icon === e ? '2px solid #D4AF37' : '1px solid transparent',
+                    background: icon === e ? '#FDF8ED' : 'transparent', fontSize: 18, cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.background = '#FFF5F6' }}
+                  onMouseLeave={e => { e.currentTarget.style.background = icon === e ? '#FDF8ED' : 'transparent' }}
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div style={{ marginBottom: 28 }}>
           <label style={labelStyle}>DESCRIPCIÓN</label>

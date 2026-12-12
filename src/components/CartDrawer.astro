@@ -1,10 +1,10 @@
 ---
-
+const { whatsapp = '526181578134' } = Astro.props
 ---
 
 <div id="cart-overlay" class="fixed inset-0 bg-black/40 z-[60] opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-<div id="cart-drawer" class="fixed bottom-0 left-0 right-0 md:right-0 md:left-auto md:top-0 md:w-[400px] z-[70] bg-cream-100 rounded-t-2xl md:rounded-none md:rounded-l-2xl shadow-2xl transform translate-y-full md:translate-x-full md:translate-y-0 transition-transform duration-300 ease-out max-h-[85vh] md:max-h-full flex flex-col">
+<div id="cart-drawer" data-whatsapp={whatsapp} class="fixed bottom-0 left-0 right-0 md:right-0 md:left-auto md:top-0 md:w-[400px] z-[70] bg-cream-100 rounded-t-2xl md:rounded-none md:rounded-l-2xl shadow-2xl transform translate-y-full md:translate-x-full md:translate-y-0 transition-transform duration-300 ease-out max-h-[85vh] md:max-h-full flex flex-col">
   <div class="flex items-center justify-between px-5 py-4 border-b border-rose-100 shrink-0">
     <h2 class="font-display text-lg text-rose-800">🛍️ Mi Carrito</h2>
     <button id="cart-close-btn" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-rose-50 transition-colors bg-transparent border-none cursor-pointer" aria-label="Cerrar carrito">
@@ -12,9 +12,9 @@
     </button>
   </div>
 
-  <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-    <p class="text-center text-rose-300 mt-8 text-sm">Tu carrito está vacío 💕</p>
-    <p class="text-center text-xs text-rose-200">Explora nuestro catálogo y agrega productos</p>
+  <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-4 space-y-3 min-h-[180px] flex flex-col items-center justify-center">
+    <p class="text-center text-rose-500 text-sm">Tu carrito está vacío 💕</p>
+    <p class="text-center text-xs text-rose-400">Explora nuestro catálogo y agrega productos</p>
   </div>
 
   <div id="cart-footer" class="hidden border-t border-rose-100 px-5 py-4 space-y-3 shrink-0">
@@ -24,20 +24,27 @@
     </div>
     <div class="space-y-2">
       <input id="cart-cliente" type="text" placeholder="Tu nombre (opcional)" class="w-full px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm placeholder:text-rose-300 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-200" />
-      <input id="cart-telefono" type="tel" placeholder="Tu teléfono (opcional)" class="w-full px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-sm placeholder:text-rose-300 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-200" />
-      <button id="cart-checkout-btn" class="btn-gold w-full flex items-center justify-center gap-2 text-sm">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Enviar pedido por WhatsApp
-      </button>
-      <button id="cart-clear-btn" class="w-full text-center text-xs text-rose-300 hover:text-rose-500 transition-colors bg-transparent border-none cursor-pointer">
-        Vaciar carrito
+      <input id="cart-telefono" type="tel" placeholder="Tu teléfono (opcional)" class="w-full px-4 py-3 rounded-xl border border-rose-200 bg-white text-sm placeholder:text-rose-300 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-200" />
+      <p id="cart-error" class="hidden text-xs text-red-400 text-center"></p>
+      <div class="flex gap-2">
+        <a href="/productos" id="cart-continue-btn" class="flex-1 px-4 py-3 rounded-xl border-2 border-rose-300 text-rose-700 text-sm font-semibold text-center no-underline hover:bg-rose-50 transition-all active:scale-95">
+          Seguir comprando
+        </a>
+        <button id="cart-checkout-btn" class="flex-1 px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-95 border-none cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Pedir
+        </button>
+      </div>
+      <button id="cart-clear-btn" class="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-red-200 text-red-500 text-xs font-medium hover:bg-red-50 hover:border-red-300 transition-all active:scale-95 bg-transparent cursor-pointer">
+        🗑️ Vaciar carrito
       </button>
     </div>
   </div>
 </div>
 
 <script>
-  const WA_NUMBER = '526181578134'
+  const drawerEl = document.getElementById('cart-drawer')
+  const WA_NUMBER = drawerEl?.dataset.whatsapp || '526181578134'
 
   function getCart() {
     try { return JSON.parse(localStorage.getItem('njy-cart') || '[]') } catch { return [] }
@@ -56,33 +63,39 @@
 
     if (items.length === 0) {
       container.innerHTML = `
-        <p class="text-center text-rose-300 mt-8 text-sm">Tu carrito está vacío 💕</p>
-        <p class="text-center text-xs text-rose-200">Explora nuestro catálogo y agrega productos</p>
+        <p class="text-center text-rose-500 text-sm">Tu carrito está vacío 💕</p>
+        <p class="text-center text-xs text-rose-400">Explora nuestro catálogo y agrega productos</p>
       `
+      container.classList.add('min-h-[180px]', 'flex', 'flex-col', 'items-center', 'justify-center')
       footer.classList.add('hidden')
       return
     }
+    container.classList.remove('min-h-[180px]', 'flex', 'flex-col', 'items-center', 'justify-center')
 
     footer.classList.remove('hidden')
     const total = items.reduce((s, i) => s + (i.precio || 0) * (i.cantidad || 0), 0)
     totalEl.textContent = `$${total} MXN`
 
-    container.innerHTML = items.map((item, index) => `
+    container.innerHTML = items.map((item, index) => {
+      const productoUrl = `${window.location.origin}/producto/${item.slug}`
+      return `
       <div class="flex gap-3 bg-white rounded-xl p-3 border border-rose-50" data-slug="${item.slug}">
         <img src="${item.imagen || '/images/placeholder.svg'}" alt="${item.title}"
              class="w-16 h-16 rounded-lg object-cover bg-rose-50" loading="lazy" />
         <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium text-[#2D2D2D] truncate">${item.title}</p>
-          <p class="text-xs text-rose-500 font-semibold">$${item.precio} MXN</p>
+          <p class="text-sm font-medium text-gray-800 truncate">${item.title}</p>
+          ${item.opcion ? `<p class="text-[11px] text-rose-400">${item.opcion.nombre}: ${item.opcion.valor}</p>` : ''}
+          <p class="text-xs text-rose-500 font-semibold">$${item.precio} MXN ${item.oferta ? `<span class="text-[10px] font-bold text-emerald-600 ml-1">${item.oferta}</span>` : ''}</p>
           <div class="flex items-center gap-2 mt-1.5">
-            <button class="qty-btn w-6 h-6 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-xs font-medium text-rose-600 transition-colors border-none cursor-pointer" data-action="dec" data-index="${index}">−</button>
-            <span class="text-sm font-medium w-6 text-center">${item.cantidad}</span>
-            <button class="qty-btn w-6 h-6 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-xs font-medium text-rose-600 transition-colors border-none cursor-pointer" data-action="inc" data-index="${index}">+</button>
-            <button class="remove-btn ml-auto w-6 h-6 rounded-full bg-red-50 hover:bg-red-100 flex items-center justify-center text-xs text-red-400 transition-colors border-none cursor-pointer" data-index="${index}" aria-label="Eliminar">🗑️</button>
+            <button class="qty-btn w-11 h-11 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-sm font-medium text-rose-600 transition-colors border-none cursor-pointer active:scale-95" data-action="dec" data-index="${index}">−</button>
+            <span class="text-sm font-medium w-8 text-center">${item.cantidad}</span>
+            <button class="qty-btn w-11 h-11 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-sm font-medium text-rose-600 transition-colors border-none cursor-pointer active:scale-95" data-action="inc" data-index="${index}">+</button>
+            <button class="remove-btn ml-auto w-11 h-11 rounded-full bg-red-50 hover:bg-red-100 flex items-center justify-center text-sm text-red-400 transition-colors border-none cursor-pointer active:scale-95" data-index="${index}" aria-label="Eliminar">🗑️</button>
           </div>
+          <a href="${productoUrl}" target="_blank" class="text-xs text-rose-400 hover:text-rose-600 underline mt-1 inline-block">Ver producto →</a>
         </div>
       </div>
-    `).join('')
+    `}).join('')
 
     container.querySelectorAll('.qty-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -124,6 +137,7 @@
     drawer.classList.remove('translate-y-full', 'md:translate-x-full')
     drawer.classList.add('translate-y-0', 'md:translate-x-0')
     document.body.style.overflow = 'hidden'
+    document.getElementById('cart-close-btn')?.focus()
   }
 
   function closeDrawer() {
@@ -139,7 +153,28 @@
     document.body.style.overflow = ''
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function validateInputs() {
+    const errorEl = document.getElementById('cart-error')
+    const nombre = document.getElementById('cart-cliente')
+    const telefono = document.getElementById('cart-telefono')
+    errorEl.classList.add('hidden')
+
+    if (nombre.value && nombre.value.length < 2) {
+      errorEl.textContent = 'El nombre debe tener al menos 2 caracteres'
+      errorEl.classList.remove('hidden')
+      nombre.focus()
+      return false
+    }
+    if (telefono.value && !/^\+?\d{7,15}$/.test(telefono.value.replace(/[\s-]/g, ''))) {
+      errorEl.textContent = 'Ingresa un teléfono válido (ej. 6141234567)'
+      errorEl.classList.remove('hidden')
+      telefono.focus()
+      return false
+    }
+    return true
+  }
+
+  function initCart() {
     document.getElementById('cart-close-btn')?.addEventListener('click', closeDrawer)
     document.getElementById('cart-overlay')?.addEventListener('click', closeDrawer)
 
@@ -148,29 +183,28 @@
     document.getElementById('cart-checkout-btn')?.addEventListener('click', () => {
       const items = getCart()
       if (items.length === 0) return
+      if (!validateInputs()) return
+      closeDrawer()
 
-      const nombre = (document.getElementById('cart-cliente') as HTMLInputElement)?.value || ''
-      const telefono = (document.getElementById('cart-telefono') as HTMLInputElement)?.value || ''
+      const nombre = document.getElementById('cart-cliente').value || ''
+      const telefono = document.getElementById('cart-telefono').value || ''
 
       const lines = []
-      lines.push('🛍️ *NUEVO PEDIDO - N&J Accesorios y Belleza*')
+      lines.push('¡Hola! 🥰 Me interesan estos productos:')
       lines.push('')
-      lines.push('*Detalles que te hacen brillar* ✨')
-      lines.push('')
-      if (nombre) lines.push(`👤 *Cliente:* ${nombre}`)
-      if (telefono) lines.push(`📱 *Teléfono:* ${telefono}`)
-      if (nombre || telefono) lines.push('')
-      lines.push('*Productos solicitados:*')
       let total = 0
       items.forEach((item, i) => {
         const subtotal = (item.precio || 0) * (item.cantidad || 0)
         total += subtotal
-        lines.push(`${i + 1}️⃣ ${item.title} x${item.cantidad} — $${subtotal}`)
+        const ofertaText = item.oferta ? ` [${item.oferta}]` : ''
+        lines.push(`✨ *${item.title}*${item.opcion ? ` — ${item.opcion.nombre}: ${item.opcion.valor}` : ''}${ofertaText} — x${item.cantidad} — $${subtotal}`)
       })
       lines.push('')
+      if (nombre) lines.push(`👤 *${nombre}*`)
+      if (telefono) lines.push(`📱 *${telefono}*`)
       lines.push(`💰 *Total: $${total} MXN*`)
       lines.push('')
-      lines.push('Quedo atenta a tu confirmación 🙌')
+      lines.push('🙌 ¿Me confirmas disponibilidad?')
 
       const msj = encodeURIComponent(lines.join('\n'))
       window.open(`https://wa.me/${WA_NUMBER}?text=${msj}`, '_blank')
@@ -181,5 +215,48 @@
       renderCart()
       closeDrawer()
     })
-  })
+
+    document.getElementById('cart-continue-btn')?.addEventListener('click', closeDrawer)
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'njy-cart' && !drawerEl.classList.contains('translate-y-full')) {
+        renderCart()
+      }
+    })
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCart)
+  } else {
+    initCart()
+  }
+
+  let focusableElements = []
+  function trapFocus(e) {
+    if (focusableElements.length === 0) return
+    const first = focusableElements[0]
+    const last = focusableElements[focusableElements.length - 1]
+    if (e.shiftKey) {
+      if (document.activeElement === first) { last.focus(); e.preventDefault() }
+    } else {
+      if (document.activeElement === last) { first.focus(); e.preventDefault() }
+    }
+  }
+
+  const origOpen = openDrawer
+  openDrawer = function() {
+    origOpen()
+    setTimeout(() => {
+      focusableElements = Array.from(drawerEl.querySelectorAll('button, input, a, [tabindex]:not([tabindex="-1"])'))
+      document.addEventListener('keydown', trapFocus)
+    }, 50)
+  }
+
+  const origClose = closeDrawer
+  closeDrawer = function() {
+    origClose()
+    document.removeEventListener('keydown', trapFocus)
+  }
+
+  window.__njyOpenCart = openDrawer
 </script>

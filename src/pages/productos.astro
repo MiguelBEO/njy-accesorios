@@ -1,7 +1,8 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import ProductGrid from '@/components/ProductGrid.astro'
-import { getProducts, getProductsByCategory, getCategories } from '@/lib/db'
+import '@/styles/kawaii.css'
+import { getProducts, getProductsByCategory, getCategories, getSetting } from '@/lib/db'
 
 const db = Astro.locals.runtime.env.DB
 const categoria = Astro.url.searchParams.get('categoria')
@@ -10,6 +11,7 @@ const categoriasList = await getCategories(db)
 const productos = categoria
   ? await getProductsByCategory(db, categoria)
   : await getProducts(db)
+const whatsapp = (await getSetting(db, 'whatsapp')) || '526181578134'
 
 const tituloPagina = categoria
   ? `Catálogo - ${categoria.charAt(0).toUpperCase() + categoria.slice(1)}`
@@ -17,41 +19,71 @@ const tituloPagina = categoria
 ---
 
 <Layout title={`${tituloPagina} - N&J Accesorios y Belleza`}>
-  <section class="py-8 md:py-12">
-    <div class="container-main">
-      <h1 class="section-title mb-2">Catálogo</h1>
-      <p class="text-center text-sm text-[#2D2D2D]/60 mb-8">
-        {categoria
-          ? `Explora nuestra colección de ${categoria}`
-          : 'Descubre todos nuestros productos'}
-      </p>
-
-      <div class="flex flex-wrap justify-center gap-2 mb-8">
-        <a
-          href="/productos"
-          class={`px-4 py-2 rounded-full text-sm font-medium transition-colors no-underline ${
-            !categoria
-              ? 'bg-rose-400 text-white shadow-sm'
-              : 'bg-white border border-rose-100 text-[#2D2D2D] hover:bg-rose-50'
-          }`}
-        >
-          Todas
-        </a>
-        {categoriasList.map(cat => (
-          <a
-            href={`/productos?categoria=${cat.slug}`}
-            class={`px-4 py-2 rounded-full text-sm font-medium capitalize transition-colors no-underline ${
-              categoria === cat.slug
-                ? 'bg-rose-400 text-white shadow-sm'
-                : 'bg-white border border-rose-100 text-[#2D2D2D] hover:bg-rose-50'
-            }`}
-          >
-            {cat.title}
-          </a>
-        ))}
+  <div class="kawaii">
+    <section class="k-page-hero">
+      <div class="container-main">
+        <h1>Catálogo</h1>
+        <p class="k-sub">
+          {categoria
+            ? `Explora nuestra colección de ${categoria}`
+            : 'Descubre todos nuestros productos'}
+        </p>
       </div>
+    </section>
 
-      <ProductGrid productos={productos} />
-    </div>
-  </section>
+    <section class="section-padding">
+      <div class="container-main">
+        <div class="max-w-md mx-auto mb-6">
+          <div class="relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#EF5C8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search-input" type="text" placeholder="Buscar productos..." class="k-search" />
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="flex overflow-x-auto gap-2 mb-8 pb-2 -mx-4 px-4 snap-x snap-mandatory scrollbar-hide md:flex-wrap md:justify-center md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
+          <a
+            href="/productos"
+            class={`k-chip ${!categoria ? 'on' : ''}`}
+          >
+            🌷 Todas
+          </a>
+          {categoriasList.map(cat => (
+            <a
+              href={`/productos?categoria=${cat.slug}`}
+              class={`k-chip ${categoria === cat.slug ? 'on' : ''}`}
+            >
+              <span>{cat.icon || '💎'}</span> {cat.title}
+            </a>
+          ))}
+        </div>
+        <div class="md:hidden text-center -mt-5 mb-4">
+          <span class="text-xs text-[#C4929E] animate-pulse">← Desliza para ver más →</span>
+        </div>
+        </div>
+
+        <ProductGrid productos={productos} whatsapp={whatsapp} />
+        <p id="no-results" class="text-center text-[#C4929E] text-sm hidden mt-8">No se encontraron productos 😕</p>
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  const searchInput = document.getElementById('search-input')
+  const noResults = document.getElementById('no-results')
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase().trim()
+      let visibleCount = 0
+      document.querySelectorAll('.product-card').forEach(card => {
+        const title = card.dataset.searchTitle || ''
+        const cat = card.dataset.searchCat || ''
+        const match = !q || title.includes(q) || cat.includes(q)
+        card.style.display = match ? '' : 'none'
+        if (match) visibleCount++
+      })
+      if (noResults) noResults.classList.toggle('hidden', !q || visibleCount > 0)
+    })
+  }
+</script>

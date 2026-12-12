@@ -3,20 +3,21 @@ import { useState, useEffect } from 'react'
 interface Product { id: number; title: string; precio: number; slug: string; categoria: string }
 interface Category { id: number; title: string; slug: string }
 
-export default function Dashboard() {
+export default function Dashboard({ onNavigate }: { onNavigate?: (page: string) => void }) {
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [waCount, setWaCount] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [lastProducts, setLastProducts] = useState<Product[]>([])
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/products').then(r => r.json()),
+      fetch('/api/products').then(r => r.json()).then(data => Array.isArray(data) ? data : data.products || []),
       fetch('/api/categories').then(r => r.json()),
-    ]).then(([prods, cats]) => {
+      fetch('/api/newsletter/subscribers-wa').then(r => r.json()).then(data => data.count || 0).catch(() => 0),
+    ]).then(([prods, cats, wa]) => {
       setProducts(prods)
       setCategories(cats)
-      setLastProducts(prods.slice(0, 5))
+      setWaCount(wa as number)
     }).catch(() => {}).finally(() => setLoading(false))
   }, [])
 
@@ -30,9 +31,6 @@ export default function Dashboard() {
     )
   }
 
-  const totalValue = products.reduce((s, p) => s + p.precio, 0)
-  const avgPrice = products.length > 0 ? Math.round(totalValue / products.length) : 0
-
   const cardStyle: React.CSSProperties = {
     background: 'white', borderRadius: 16, padding: '20px 24px',
     border: '1px solid #F5E1E4', boxShadow: '0 2px 8px rgba(139,58,79,0.06)',
@@ -40,42 +38,39 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div style={{ marginBottom: 28 }}>
+      <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 26, color: '#8B3A4F', marginBottom: 4 }}>Dashboard</h1>
         <p style={{ color: '#C05A7A', fontSize: 14 }}>Bienvenida al panel de administración de N&J</p>
       </div>
 
-      {/* Stats cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 32 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 28 }}>
         <div style={cardStyle}>
-          <p style={{ fontSize: 12, color: '#C05A7A', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 8, textTransform: 'uppercase' }}>Total Productos</p>
-          <p style={{ fontSize: 32, fontWeight: 700, color: '#8B3A4F', fontFamily: "'Playfair Display', Georgia, serif" }}>{products.length}</p>
+          <p style={{ fontSize: 12, color: '#C05A7A', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 8, textTransform: 'uppercase' }}>Productos</p>
+          <p style={{ fontSize: 36, fontWeight: 700, color: '#8B3A4F', fontFamily: "'Playfair Display', Georgia, serif" }}>{products.length}</p>
         </div>
         <div style={cardStyle}>
           <p style={{ fontSize: 12, color: '#C05A7A', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 8, textTransform: 'uppercase' }}>Categorías</p>
-          <p style={{ fontSize: 32, fontWeight: 700, color: '#8B3A4F', fontFamily: "'Playfair Display', Georgia, serif" }}>{categories.length}</p>
+          <p style={{ fontSize: 36, fontWeight: 700, color: '#D4AF37', fontFamily: "'Playfair Display', Georgia, serif" }}>{categories.length}</p>
         </div>
         <div style={cardStyle}>
-          <p style={{ fontSize: 12, color: '#C05A7A', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 8, textTransform: 'uppercase' }}>Precio Promedio</p>
-          <p style={{ fontSize: 32, fontWeight: 700, color: '#D4AF37', fontFamily: "'Playfair Display', Georgia, serif" }}>${avgPrice}</p>
-        </div>
-        <div style={cardStyle}>
-          <p style={{ fontSize: 12, color: '#C05A7A', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 8, textTransform: 'uppercase' }}>Valor Total</p>
-          <p style={{ fontSize: 32, fontWeight: 700, color: '#D4AF37', fontFamily: "'Playfair Display', Georgia, serif" }}>${totalValue}</p>
+          <p style={{ fontSize: 12, color: '#C05A7A', fontWeight: 600, letterSpacing: '0.5px', marginBottom: 8, textTransform: 'uppercase' }}>WhatsApp 💬</p>
+          <p style={{ fontSize: 36, fontWeight: 700, color: '#25D366', fontFamily: "'Playfair Display', Georgia, serif" }}>{waCount}</p>
+          <button onClick={() => onNavigate?.('whatsapp-subs')} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #25D366', background: 'white', color: '#25D366', fontSize: 12, fontWeight: 600, cursor: 'pointer', marginTop: 8 }}>
+            Ver lista →
+          </button>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, '@media (max-width: 767px)': { gridTemplateColumns: '1fr' } }}>
-        {/* Últimos productos */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 24 }}>
         <div style={cardStyle}>
           <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 18, color: '#8B3A4F', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span>💎</span> Últimos Productos
           </h2>
-          {lastProducts.length === 0 ? (
+          {products.length === 0 ? (
             <p style={{ color: '#C05A7A', fontSize: 13, fontStyle: 'italic' }}>Aún no hay productos. ¡Crea tu primer producto!</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {lastProducts.map(p => (
+              {products.slice(0, 5).map(p => (
                 <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#FFFCF7', borderRadius: 10, border: '1px solid #FFE8EB' }}>
                   <div>
                     <p style={{ fontSize: 13, fontWeight: 600, color: '#2D2D2D', marginBottom: 2 }}>{p.title}</p>
@@ -88,7 +83,6 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Categorías */}
         <div style={cardStyle}>
           <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 18, color: '#8B3A4F', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span>🏷️</span> Categorías
@@ -107,30 +101,21 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Accesos rápidos */}
-      <div style={{ ...cardStyle, marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#8B3A4F', marginRight: 8 }}>Acciones rápidas:</span>
-        <ActionButton href="/admin" label="➕ Nuevo Producto" onClick={() => window.location.href = '/admin'} />
-        <ActionButton href="/admin" label="📋 Ver Productos" onClick={() => window.location.href = '/admin'} />
-        <ActionButton href="/" label="🌐 Ver Tienda" onClick={() => window.open('/', '_blank')} />
+      <div style={{ ...cardStyle, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: '#8B3A4F' }}>Acciones rápidas:</span>
+        <QuickBtn label="➕ Nuevo Producto" onClick={() => onNavigate?.('producto-nuevo')} />
+        <QuickBtn label="📋 Ver Productos" onClick={() => onNavigate?.('productos')} />
+        <QuickBtn label="🌐 Ver Tienda" onClick={() => window.open('/', '_blank')} />
       </div>
     </div>
   )
 }
 
-function ActionButton({ href, label, onClick }: { href: string; label: string; onClick: () => void }) {
+function QuickBtn({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      style={{
-        padding: '8px 16px', borderRadius: 10, border: '1px solid #E8A0B4',
-        background: 'white', color: '#8B3A4F', fontSize: 13, fontWeight: 500,
-        cursor: 'pointer', transition: 'all 0.2s',
-      }}
-      onMouseEnter={e => { e.currentTarget.style.background = '#FFF5F6' }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'white' }}
-    >
-      {label}
-    </button>
+    <button onClick={onClick} style={{ padding: '8px 16px', borderRadius: 10, border: '1px solid #E8A0B4', background: 'white', color: '#8B3A4F', fontSize: 13, fontWeight: 500, cursor: 'pointer' }}
+      onMouseEnter={e => e.currentTarget.style.background = '#FFF5F6'}
+      onMouseLeave={e => e.currentTarget.style.background = 'white'}
+    >{label}</button>
   )
 }

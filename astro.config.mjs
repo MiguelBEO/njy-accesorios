@@ -11,4 +11,8 @@ export default defineConfig({
     imageService: 'passthrough',
   }),
   site: 'https://njy-accesorios.pages.dev',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
 })

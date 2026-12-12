@@ -15,7 +15,11 @@
   const btn = document.getElementById('cart-icon-btn')
   if (btn) {
     btn.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('njy-open-cart'))
+      if (typeof window.__njyOpenCart === 'function') {
+        window.__njyOpenCart()
+      } else {
+        window.dispatchEvent(new CustomEvent('njy-open-cart'))
+      }
     })
   }
 
@@ -24,7 +28,7 @@
     const update = () => {
       try {
         const cart = JSON.parse(localStorage.getItem('njy-cart') || '[]')
-        const count = cart.reduce((s: number, i: any) => s + (i.cantidad || 0), 0)
+        const count = cart.reduce((s, i) => s + (i.cantidad || 0), 0)
         if (count > 0) {
           badge.classList.remove('hidden')
           badge.textContent = count > 9 ? '9+' : String(count)

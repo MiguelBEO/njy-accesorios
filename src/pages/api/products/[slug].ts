@@ -38,6 +38,12 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     if (body.imagen !== undefined) updates.imagen = body.imagen
     if (body.galeria !== undefined) updates.galeria = JSON.stringify(body.galeria)
     if (body.destacado !== undefined) updates.destacado = body.destacado ? 1 : 0
+    if (body.presale !== undefined) updates.presale = body.presale ? 1 : 0
+    if (body.agotado !== undefined) updates.agotado = body.agotado ? 1 : 0
+    if (body.tipo_oferta !== undefined) updates.tipo_oferta = body.tipo_oferta
+    if (body.precio_oferta !== undefined) updates.precio_oferta = body.precio_oferta != null ? Number(body.precio_oferta) : null
+    if (body.paquete_texto !== undefined) updates.paquete_texto = body.paquete_texto
+    if (body.opciones !== undefined) updates.opciones = body.opciones
     if (body.descripcion !== undefined) updates.descripcion = body.descripcion
 
     const success = await updateProduct(db, params.slug!, updates)

@@ -3,48 +3,102 @@ import type { Product } from '@/lib/db'
 
 export interface Props {
   producto: Product
+  whatsapp?: string
 }
 
-const { producto } = Astro.props
-const { title, precio, categoria, slug, imagen, destacado } = producto
+const { producto, whatsapp = '526181578134' } = Astro.props
+const { title, precio, categoria, slug, imagen, destacado, presale, agotado, tipo_oferta, precio_oferta, paquete_texto } = producto
+const cartPrice = tipo_oferta === 'precio' && precio_oferta != null ? Number(precio_oferta) : precio
+const descPct = tipo_oferta === 'precio' && precio_oferta != null ? Math.round((1 - Number(precio_oferta) / precio) * 100) : 0
+const ofertaLabel = tipo_oferta === 'precio' ? `-${descPct}%` : tipo_oferta === 'paquete' ? paquete_texto : ''
+const showOfferPricing = tipo_oferta === 'precio' && precio_oferta != null
+const waPriceText = showOfferPricing ? `$${precio_oferta} MXN (oferta: ${ofertaLabel})` : `$${precio} MXN`
+const waBuyMsg = encodeURIComponent(`¡Hola! 🥰 Me interesa comprar este producto:\n\n✨ ${producto.title}\n💰 ${waPriceText}\n🔗 ${Astro.url.origin}/producto/${producto.slug}\n\n¿Está disponible? 😊`)
+const waBuyUrl = `https://wa.me/${whatsapp}?text=${waBuyMsg}&utm_source=whatsapp&utm_medium=product_buy&utm_campaign=compra_directa&utm_content=${producto.slug}`
+const waAgotadoMsg = encodeURIComponent(`¡Hola! 🥰 Me interesa este producto pero veo que está agotado:\n\n✨ ${producto.title}\n💰 ${waPriceText}\n🔗 ${Astro.url.origin}/producto/${producto.slug}\n\n¿Sabrás cuándo estará disponible? 😊`)
+const waAgotadoUrl = `https://wa.me/${whatsapp}?text=${waAgotadoMsg}`
 ---
 
-<div class="product-card group">
+<div class="product-card group hover:-translate-y-1 transition-all duration-300" data-search-title={title.toLowerCase()} data-search-cat={categoria.toLowerCase()}>
   <a href={`/producto/${slug}`} class="block no-underline">
     <div class="aspect-square overflow-hidden bg-rose-50 relative">
       {imagen ? (
         <img
           src={imagen}
           alt={title}
-          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 p-2 muted-gradient-pink"
           loading="lazy"
         />
       ) : (
-        <div class="w-full h-full flex items-center justify-center text-rose-200 text-5xl">💎</div>
+        <div class="w-full h-full flex items-center justify-center text-rose-200 text-5xl muted-gradient-pink">💎</div>
       )}
-      {destacado === 1 && (
-        <span class="absolute top-2 left-2 bg-gold-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">🌟 Destacado</span>
-      )}
-      <span class="absolute top-2 right-2 bg-rose-100 text-rose-700 text-[10px] font-medium px-2 py-0.5 rounded-full capitalize shadow-sm">{categoria}</span>
+      {presale === 1 ? (
+        <span class="absolute top-2 left-2 bg-purple-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">🔄 Preventa</span>
+      ) : destacado === 1 ? (
+        <span class="absolute top-2 left-2 bg-gold-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">🌟 Destacado</span>
+      ) : null}
+      {agotado === 1 ? (
+        <span class="absolute top-2 right-2 bg-[#A66B7C] text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Agotado</span>
+      ) : null}
+      {tipo_oferta === 'precio' && descPct > 0 ? (
+        <span class="absolute bottom-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm">{descPct}% descuento</span>
+      ) : tipo_oferta === 'paquete' && paquete_texto ? (
+        <span class="absolute bottom-2 left-2 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm">{paquete_texto}</span>
+      ) : null}
     </div>
     <div class="p-3 md:p-4">
-      <h3 class="font-display text-sm md:text-base text-[#2D2D2D] font-semibold truncate group-hover:text-rose-500 transition-colors">{title}</h3>
-      <p class="text-lg md:text-xl font-bold text-rose-800 mt-0.5">${precio} MXN</p>
+      <h3 class="font-display text-sm md:text-base text-[#2D2D2D] font-semibold truncate group-hover:text-rose-600 transition-colors">{title}</h3>
+      <p class="text-lg md:text-xl font-bold text-rose-700 mt-0.5">
+        {showOfferPricing ? (
+          <><span class="line-through text-rose-400 text-sm md:text-base font-normal mr-1.5">${precio} MXN</span> ${precio_oferta} MXN</>
+        ) : (
+          <>${precio} MXN</>
+        )}
+      </p>
     </div>
   </a>
   <div class="px-3 md:px-4 pb-3 md:pb-4">
-    <button
-      class="add-to-cart-btn w-full py-2.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium text-xs md:text-sm transition-all active:scale-95 border-none cursor-pointer flex items-center justify-center gap-1.5"
-      data-slug={slug}
-      data-title={title}
-      data-precio={precio}
-      data-imagen={imagen || '/images/placeholder.svg'}
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Agregar al carrito
-    </button>
+    {agotado === 1 ? (
+      <a
+        href={waAgotadoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full py-2.5 rounded-full bg-[#D0DDB8] hover:bg-[#C5D4AD] text-[#4A6B3A] font-medium text-xs md:text-sm transition-all no-underline flex items-center justify-center gap-2"
+      >
+        <span>Preguntar disponibilidad</span>
+      </a>
+    ) : (
+      <div class="flex gap-2">
+        <button
+          class="add-to-cart-btn flex-1 py-2.5 rounded-full border-2 border-[#D47A94] text-[#A34A65] font-medium text-xs md:text-sm transition-all active:scale-95 bg-transparent hover:bg-rose-50 cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
+          data-slug={slug}
+          data-title={title}
+          data-precio={cartPrice}
+          data-imagen={imagen || '/images/placeholder.svg'}
+          data-oferta={ofertaLabel}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Carrito</span>
+        </button>
+        <a
+          href={waBuyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 py-2.5 rounded-full bg-[#A34A65] hover:bg-[#8B3A4F] text-white font-medium text-xs md:text-sm transition-all active:scale-95 no-underline flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span>Comprar</span>
+        </a>
+      </div>
+    )}
   </div>
 </div>
+
+<style>
+  .btn-added {
+    background-color: #059669 !important;
+  }
+</style>
 
 <script>
   document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
@@ -53,20 +107,23 @@ const { title, precio, categoria, slug, imagen, destacado } = producto
       const title = btn.dataset.title
       const precio = Number(btn.dataset.precio)
       const imagen = btn.dataset.imagen
+      const oferta = btn.dataset.oferta || ''
 
       const cart = JSON.parse(localStorage.getItem('njy-cart') || '[]')
-      const existing = cart.find(i => i.slug === slug)
+      const existing = cart.find(i => i.slug === slug && !i.opcion)
       if (existing) {
         existing.cantidad++
       } else {
-        cart.push({ slug, title, precio, cantidad: 1, imagen })
+        cart.push({ slug, title, precio, cantidad: 1, imagen, oferta })
       }
       localStorage.setItem('njy-cart', JSON.stringify(cart))
       window.dispatchEvent(new CustomEvent('njy-cart-update'))
 
-      btn.textContent = '✅ Agregado'
+      btn.innerHTML = '✅ Agregado'
+      btn.classList.add('btn-added')
       setTimeout(() => {
-        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Agregar al carrito`
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Agregar al carrito</span>`
+        btn.classList.remove('btn-added')
       }, 1500)
     })
   })

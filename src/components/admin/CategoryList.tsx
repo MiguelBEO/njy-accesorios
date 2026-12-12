@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 
-interface Category { id: number; slug: string; title: string; descripcion: string }
+interface Category { id: number; slug: string; title: string; descripcion: string; icon: string }
 
 interface Props {
   onNew: () => void
@@ -14,13 +14,13 @@ export default function CategoryList({ onNew, onEdit }: Props) {
 
   const load = () => {
     setLoading(true)
-    fetch('/api/categories').then(r => r.json()).then(setCategories).catch(() => {}).finally(() => setLoading(false))
+    fetch('/api/categories').then(r => r.json()).then(data => setCategories(Array.isArray(data) ? data : data.categories || [])).catch(() => {}).finally(() => setLoading(false))
   }
 
   useEffect(() => { load() }, [])
 
   const handleDelete = async (slug: string, title: string) => {
-    if (!confirm(`¿Eliminar la categoría "${title}"?`)) return
+    if (!confirm(`🗑️ ¿Eliminar la categoría "${title}"?\n\nLos productos asociados perderán esta categoría. ¿Estás segura?`)) return
     setDeleting(slug)
     await fetch(`/api/categories/${slug}`, { method: 'DELETE' })
     setDeleting(null)
@@ -71,7 +71,7 @@ export default function CategoryList({ onNew, onEdit }: Props) {
           {categories.map(c => (
             <div key={c.id} style={{ background: 'white', borderRadius: 16, border: '1px solid #F5E1E4', padding: 20, boxShadow: '0 2px 8px rgba(139,58,79,0.04)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 16, color: '#8B3A4F' }}>{c.title}</h3>
+                <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 16, color: '#8B3A4F' }}>{c.icon || '💎'} {c.title}</h3>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button onClick={() => onEdit(c.slug)} style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid #E8A0B4', background: 'white', color: '#8B3A4F', fontSize: 11, cursor: 'pointer' }}
                     onMouseEnter={e => e.currentTarget.style.background = '#FFF5F6'}
@@ -84,8 +84,8 @@ export default function CategoryList({ onNew, onEdit }: Props) {
                 </div>
               </div>
               <p style={{ color: '#C05A7A', fontSize: 12 }}>{c.descripcion || 'Sin descripción'}</p>
-              <div style={{ marginTop: 8, fontSize: 11, color: '#E8A0B4' }}>
-                Slug: <code style={{ background: '#FFF5F6', padding: '1px 6px', borderRadius: 4 }}>{c.slug}</code>
+              <div style={{ marginTop: 8, fontSize: 11, color: '#E8A0B4', fontFamily: 'monospace' }}>
+                {c.slug}
               </div>
             </div>
           ))}

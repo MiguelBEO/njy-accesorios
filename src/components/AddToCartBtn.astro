@@ -4,9 +4,10 @@ export interface Props {
   title: string
   precio: number
   imagen: string
+  oferta?: string
 }
 
-const { slug, title, precio, imagen } = Astro.props
+const { slug, title, precio, imagen, oferta = '' } = Astro.props
 ---
 
 <button
@@ -16,6 +17,7 @@ const { slug, title, precio, imagen } = Astro.props
   data-title={title}
   data-precio={precio}
   data-imagen={imagen}
+  data-oferta={oferta}
 >
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   Agregar al carrito
@@ -29,20 +31,38 @@ const { slug, title, precio, imagen } = Astro.props
       const title = btn.dataset.title
       const precio = Number(btn.dataset.precio)
       const imagen = btn.dataset.imagen
+      const oferta = btn.dataset.oferta || ''
+
+      const qtyEl = document.getElementById('qty-value')
+      const cantidad = qtyEl ? parseInt(qtyEl.textContent || '1', 10) : 1
+
+      const opcionContainer = document.getElementById('opcion-selector')
+      const opcionBtn = opcionContainer?.querySelector('.opcion-btn.bg-rose-700')
+      const opcion = opcionBtn && opcionContainer
+        ? { nombre: opcionContainer.dataset.opcionNombre, valor: opcionBtn.dataset.valor }
+        : null
 
       const cart = JSON.parse(localStorage.getItem('njy-cart') || '[]')
-      const existing = cart.find(i => i.slug === slug)
+      const existing = cart.find(i => {
+        if (i.slug !== slug) return false
+        if (opcion) {
+          return i.opcion?.nombre === opcion.nombre && i.opcion?.valor === opcion.valor
+        }
+        return !i.opcion
+      })
       if (existing) {
-        existing.cantidad++
+        existing.cantidad += cantidad
       } else {
-        cart.push({ slug, title, precio, cantidad: 1, imagen })
+        cart.push({ slug, title, precio, cantidad, imagen, opcion, oferta })
       }
       localStorage.setItem('njy-cart', JSON.stringify(cart))
       window.dispatchEvent(new CustomEvent('njy-cart-update'))
 
-      btn.textContent = '✅ ¡Agregado!'
+      btn.innerHTML = '✅ Agregado'
+      btn.classList.add('!bg-emerald-600')
       setTimeout(() => {
         btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Agregar al carrito`
+        btn.classList.remove('!bg-emerald-600')
       }, 2000)
     })
   }

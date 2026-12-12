@@ -21,6 +21,13 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
   const [categoriaSlug, setCategoriaSlug] = useState('')
   const [imagen, setImagen] = useState('')
   const [destacado, setDestacado] = useState(false)
+  const [presale, setPresale] = useState(false)
+  const [agotado, setAgotado] = useState(false)
+  const [tipoOferta, setTipoOferta] = useState('')
+  const [precioOferta, setPrecioOferta] = useState('')
+  const [paqueteTexto, setPaqueteTexto] = useState('')
+  const [opcionEtiqueta, setOpcionEtiqueta] = useState('')
+  const [opcionValores, setOpcionValores] = useState<string[]>([''])
   const [descripcion, setDescripcion] = useState('')
 
   useEffect(() => {
@@ -41,6 +48,21 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
         setCategoriaSlug(p.categoria_slug)
         setImagen(p.imagen || '')
         setDestacado(!!p.destacado)
+        setPresale(!!p.presale)
+        setAgotado(!!p.agotado)
+        if (p.opciones) {
+          try {
+            const parsed = JSON.parse(p.opciones)
+            setOpcionEtiqueta(parsed.etiqueta || '')
+            setOpcionValores(parsed.valores && parsed.valores.length > 0 ? parsed.valores : [''])
+          } catch {
+            setOpcionEtiqueta('')
+            setOpcionValores([''])
+          }
+        }
+        setTipoOferta(p.tipo_oferta || '')
+        setPrecioOferta(p.precio_oferta != null ? String(p.precio_oferta) : '')
+        setPaqueteTexto(p.paquete_texto || '')
         setDescripcion(p.descripcion || '')
       }).catch(() => setError('Error al cargar producto')).finally(() => setLoading(false))
     }
@@ -58,6 +80,14 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
       categoria_slug: categoriaSlug,
       imagen,
       destacado,
+      presale,
+      agotado,
+      tipo_oferta: tipoOferta,
+      precio_oferta: tipoOferta === 'precio' ? Number(precioOferta) : null,
+      paquete_texto: tipoOferta === 'paquete' ? paqueteTexto : '',
+      opciones: opcionEtiqueta.trim() && opcionValores.some(v => v.trim())
+        ? JSON.stringify({ etiqueta: opcionEtiqueta, valores: opcionValores.filter(v => v.trim()) })
+        : '',
       descripcion,
     }
 
@@ -87,6 +117,32 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
       setError('Error de conexión')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const [uploading, setUploading] = useState(false)
+
+  const uploadFile = async (file: File) => {
+    if (file.size > 20 * 1024 * 1024) {
+      setError('La imagen es demasiado grande. Máximo 20MB')
+      return
+    }
+    setUploading(true)
+    setError('')
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      const res = await fetch('/api/upload', { method: 'POST', body: formData })
+      const data = await res.json()
+      if (res.ok && data.url) {
+        setImagen(data.url)
+      } else {
+        setError(data.error || 'Error al subir la imagen')
+      }
+    } catch {
+      setError('Error de conexión al subir la imagen')
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -150,9 +206,68 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
         </div>
 
         <div style={{ marginBottom: 20 }}>
-          <label style={labelStyle}>URL DE LA IMAGEN</label>
-          <input style={inputStyle} value={imagen} onChange={e => setImagen(e.target.value)} placeholder="https://ejemplo.com/imagen.jpg" />
-          <p style={{ fontSize: 11, color: '#C05A7A', marginTop: 4 }}>Pega la URL de la imagen del producto (puedes subirla a ImgBB, Imgur, etc.)</p>
+          <label style={labelStyle}>IMAGEN DEL PRODUCTO</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div
+              onDragOver={e => { e.preventDefault(); e.currentTarget.style.borderColor = '#D4AF37'; e.currentTarget.style.background = '#FFF5F6' }}
+              onDragLeave={e => { e.preventDefault(); e.currentTarget.style.borderColor = '#F5E1E4'; e.currentTarget.style.background = '#FFFCF7' }}
+              onDrop={async e => {
+                e.preventDefault()
+                e.currentTarget.style.borderColor = '#F5E1E4'
+                e.currentTarget.style.background = '#FFFCF7'
+                const file = e.dataTransfer.files[0]
+                if (file) await uploadFile(file)
+              }}
+              style={{
+                border: '2px dashed #F5E1E4', borderRadius: 12, padding: '24px 16px',
+                textAlign: 'center', background: '#FFFCF7', cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onClick={() => document.getElementById('file-input')?.click()}
+            >
+              {uploading ? (
+                <div>
+                  <div style={{ width: 32, height: 32, border: '3px solid #F5E1E4', borderTopColor: '#E8A0B4', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 0.5rem' }} />
+                  <p style={{ fontSize: 13, color: '#C05A7A' }}>Subiendo imagen...</p>
+                </div>
+              ) : imagen ? (
+                <div style={{ position: 'relative', display: 'inline-block' }}>
+                  <img src={imagen} alt="Vista previa" style={{ maxHeight: 120, borderRadius: 8, objectFit: 'contain', background: '#FFF5F6' }} />
+                  <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); setImagen('') }}
+                    style={{ position: 'absolute', top: -8, right: -8, width: 22, height: 22, borderRadius: '50%', border: 'none', background: '#8B3A4F', color: 'white', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  >✕</button>
+                </div>
+              ) : (
+                <div>
+                  <span style={{ fontSize: 28 }}>📸</span>
+                  <p style={{ fontSize: 13, color: '#C05A7A', marginTop: 6 }}>Arrastra una imagen aquí o haz clic para seleccionar</p>
+                  <p style={{ fontSize: 11, color: '#C05A7A', opacity: 0.7, marginTop: 4 }}>JPEG, PNG, WebP, GIF o AVIF — Máx 20MB</p>
+                </div>
+              )}
+            </div>
+            <input
+              id="file-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              style={{ display: 'none' }}
+              onChange={async e => {
+                const file = e.target.files?.[0]
+                if (file) await uploadFile(file)
+                e.target.value = ''
+              }}
+            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 11, color: '#C05A7A' }}>O pega una URL:</span>
+              <input
+                style={{ ...inputStyle, flex: 1, fontSize: 12 }}
+                value={imagen}
+                onChange={e => setImagen(e.target.value)}
+                placeholder="https://ejemplo.com/imagen.jpg"
+              />
+            </div>
+          </div>
         </div>
 
         <div style={{ marginBottom: 20 }}>
@@ -165,7 +280,7 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
           />
         </div>
 
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ display: 'flex', gap: 28, marginBottom: 20, flexWrap: 'wrap' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
             <input
               type="checkbox"
@@ -173,8 +288,104 @@ export default function ProductForm({ slug, onSave, onCancel }: Props) {
               onChange={e => setDestacado(e.target.checked)}
               style={{ width: 18, height: 18, accentColor: '#D4AF37', cursor: 'pointer' }}
             />
-            <span style={{ fontSize: 14, color: '#8B3A4F', fontWeight: 500 }}>Marcar como producto destacado ⭐</span>
+            <span style={{ fontSize: 14, color: '#8B3A4F', fontWeight: 500 }}>Destacado ⭐</span>
           </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={presale}
+              onChange={e => setPresale(e.target.checked)}
+              style={{ width: 18, height: 18, accentColor: '#8B5CF6', cursor: 'pointer' }}
+            />
+            <span style={{ fontSize: 14, color: '#8B3A4F', fontWeight: 500 }}>Preventa 🔄</span>
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={agotado}
+              onChange={e => setAgotado(e.target.checked)}
+              style={{ width: 18, height: 18, accentColor: '#EF4444', cursor: 'pointer' }}
+            />
+            <span style={{ fontSize: 14, color: '#8B3A4F', fontWeight: 500 }}>Agotado ❌</span>
+          </label>
+        </div>
+
+        <div style={{ marginBottom: 28, padding: 20, background: '#FFFCF7', borderRadius: 12, border: '1px solid #F5E1E4' }}>
+          <label style={{ ...labelStyle, marginBottom: 4 }}>🏷️ OFERTA (opcional)</label>
+          <p style={{ fontSize: 11, color: '#C05A7A', marginBottom: 14 }}>Descuentos o promociones especiales para este producto.</p>
+
+          <div style={{ display: 'flex', gap: 24, marginBottom: 16, flexWrap: 'wrap' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: '#2D2D2D' }}>
+              <input type="radio" name="tipo_oferta" checked={tipoOferta === ''} onChange={() => setTipoOferta('')}
+                style={{ accentColor: '#C05A7A', cursor: 'pointer' }} />
+              Sin oferta
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: '#2D2D2D' }}>
+              <input type="radio" name="tipo_oferta" checked={tipoOferta === 'precio'} onChange={() => setTipoOferta('precio')}
+                style={{ accentColor: '#C05A7A', cursor: 'pointer' }} />
+              Oferta por precio
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: '#2D2D2D' }}>
+              <input type="radio" name="tipo_oferta" checked={tipoOferta === 'paquete'} onChange={() => setTipoOferta('paquete')}
+                style={{ accentColor: '#C05A7A', cursor: 'pointer' }} />
+              Oferta por paquete
+            </label>
+          </div>
+
+          {tipoOferta === 'precio' && (
+            <div>
+              <label style={{ ...labelStyle, fontSize: 11 }}>PRECIO DE OFERTA (MXN)</label>
+              <p style={{ fontSize: 11, color: '#C05A7A', marginBottom: 8 }}>Precio original: ${precio || '0'} — el descuento se calcula automáticamente</p>
+              <input
+                style={inputStyle}
+                type="number" step="0.01" min="0"
+                value={precioOferta}
+                onChange={e => setPrecioOferta(e.target.value)}
+                placeholder="Ej: 35.00"
+              />
+            </div>
+          )}
+
+          {tipoOferta === 'paquete' && (
+            <div>
+              <label style={{ ...labelStyle, fontSize: 11 }}>TEXTO DE OFERTA</label>
+              <p style={{ fontSize: 11, color: '#C05A7A', marginBottom: 8 }}>Ej: "2x1", "3x1", "Lleva 5 paga 3", "Combo familiar"</p>
+              <input
+                style={inputStyle}
+                value={paqueteTexto}
+                onChange={e => setPaqueteTexto(e.target.value)}
+                placeholder="Ej: 2x1"
+              />
+              <p style={{ fontSize: 11, color: '#C05A7A', marginTop: 10 }}>El precio del producto se mantiene igual — la oferta es solo informativa sobre la promoción.</p>
+            </div>
+          )}
+        </div>
+
+        <div style={{ marginBottom: 28, padding: 20, background: '#FFFCF7', borderRadius: 12, border: '1px solid #F5E1E4' }}>
+          <label style={{ ...labelStyle, marginBottom: 4 }}>📋 OPCIONES DEL PRODUCTO (opcional)</label>
+          <p style={{ fontSize: 11, color: '#C05A7A', marginBottom: 14 }}>Ej: tonos de labial, medidas de anillo. Deja vacío si no aplica.</p>
+          <div style={{ marginBottom: 12 }}>
+            <label style={{ ...labelStyle, fontSize: 11 }}>ETIQUETA DE LA OPCIÓN</label>
+            <input style={inputStyle} value={opcionEtiqueta} onChange={e => setOpcionEtiqueta(e.target.value)} placeholder="Ej: Tono, Medida, Talla" />
+          </div>
+          <div>
+            <label style={{ ...labelStyle, fontSize: 11 }}>VALORES</label>
+            {opcionValores.map((v, i) => (
+              <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+                <input style={inputStyle} value={v} onChange={e => {
+                  const newValores = [...opcionValores]
+                  newValores[i] = e.target.value
+                  setOpcionValores(newValores)
+                }} placeholder="Ej: Rosado" />
+                <button type="button" onClick={() => setOpcionValores(opcionValores.filter((_, idx) => idx !== i))}
+                  style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #FFC0C0', background: 'white', color: '#D04040', fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}>−</button>
+              </div>
+            ))}
+            <button type="button" onClick={() => setOpcionValores([...opcionValores, ''])}
+              style={{ padding: '8px 16px', borderRadius: 8, border: '1px dashed #E8A0B4', background: 'transparent', color: '#C05A7A', fontSize: 13, cursor: 'pointer', marginTop: 4 }}>
+              + Agregar valor
+            </button>
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>

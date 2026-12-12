@@ -1,0 +1,51 @@
+---
+export interface Props {
+  type: 'organization' | 'product'
+  whatsapp?: string
+  producto?: {
+    title: string
+    descripcion: string
+    precio: number
+    slug: string
+    imagen?: string
+  }
+}
+
+const { type, producto, whatsapp = '526181578134' } = Astro.props
+const url = Astro.url.origin
+
+const waLink = `https://wa.me/${whatsapp}`
+const waTel = `+52-${whatsapp.slice(0, 3)}-${whatsapp.slice(3, 6)}-${whatsapp.slice(6)}`
+
+const orgJson = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'N&J Accesorios y Belleza',
+  url,
+  logo: `${url}/favicon.svg`,
+  sameAs: [waLink],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: waTel,
+    contactType: 'customer service'
+  }
+})
+
+const productJson = producto ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: producto.title,
+  description: producto.descripcion,
+  image: producto.imagen || `${url}/images/placeholder.svg`,
+  offers: {
+    '@type': 'Offer',
+    price: producto.precio,
+    priceCurrency: 'MXN',
+    availability: 'https://schema.org/InStock',
+    url: `${url}/producto/${producto.slug}`
+  }
+}) : ''
+---
+
+{type === 'organization' && <script type="application/ld+json" set:html={orgJson} />}
+{type === 'product' && producto && <script type="application/ld+json" set:html={productJson} />}

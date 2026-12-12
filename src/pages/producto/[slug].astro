@@ -1,48 +1,72 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import AddToCartBtn from '@/components/AddToCartBtn.astro'
-import { getProductBySlug } from '@/lib/db'
+import ProductGrid from '@/components/ProductGrid.astro'
+import StructuredData from '@/components/StructuredData.astro'
+import { getProductBySlug, getProductsByCategory, getSetting } from '@/lib/db'
 
 const db = Astro.locals.runtime.env.DB
 const producto = await getProductBySlug(db, Astro.params.slug!)
+const whatsapp = await getSetting(db, 'whatsapp') || '526181578134'
 
 if (!producto) {
   return Astro.redirect('/productos')
 }
 
-const { title, precio, categoria, slug, imagen, descripcion, galeria } = producto
+const { title, precio, categoria, slug, imagen, descripcion, galeria, tags, presale, agotado, opciones, tipo_oferta, precio_oferta, paquete_texto } = producto
+const cartPrice = tipo_oferta === 'precio' && precio_oferta != null ? Number(precio_oferta) : precio
+const descPct = tipo_oferta === 'precio' && precio_oferta != null ? Math.round((1 - Number(precio_oferta) / precio) * 100) : 0
+const ofertaLabel = tipo_oferta === 'precio' ? `-${descPct}%` : tipo_oferta === 'paquete' ? paquete_texto : ''
+const showOfferPricing = tipo_oferta === 'precio' && precio_oferta != null
+const waPriceText = showOfferPricing ? `$${precio_oferta} MXN (oferta: ${ofertaLabel})` : `$${precio} MXN`
 let galeriaArr: string[] = []
 try { galeriaArr = JSON.parse(galeria || '[]') } catch {}
+let tagsArr: string[] = []
+try { tagsArr = JSON.parse(tags || '[]') } catch {}
+let opcionData: { etiqueta: string; valores: string[] } | null = null
+try { const parsed = JSON.parse(opciones || '{}'); if (parsed.etiqueta && parsed.valores?.length > 0) opcionData = parsed } catch {}
+
+const relacionados = categoria ? (await getProductsByCategory(db, categoria)).filter(p => p.slug !== slug).slice(0, 4) : []
+
+
 ---
 
-<Layout title={`${title} - N&J Accesorios y Belleza`} descripcion={descripcion}>
-  <section class="py-6 md:py-12">
+<Layout title={`${title} - N&J Accesorios y Belleza`} descripcion={descripcion} canonical={`${Astro.url.origin}/producto/${slug}`} image={imagen}>
+  <section class="section-padding">
     <div class="container-main">
-      <nav class="flex items-center gap-1 text-xs md:text-sm text-[#2D2D2D]/50 mb-6">
+      <nav class="flex items-center gap-1.5 text-xs md:text-sm text-rose-500 mb-6">
         <a href="/" class="hover:text-rose-500 transition-colors no-underline">Inicio</a>
-        <span>/</span>
+        <span class="text-rose-200">/</span>
         <a href="/productos" class="hover:text-rose-500 transition-colors no-underline">Catálogo</a>
-        <span>/</span>
+        <span class="text-rose-200">/</span>
         <a href={`/productos?categoria=${categoria}`} class="hover:text-rose-500 transition-colors no-underline capitalize">{categoria}</a>
-        <span>/</span>
-        <span class="text-[#2D2D2D]/80">{title}</span>
+        <span class="text-rose-200">/</span>
+        <span class="text-gray-800 truncate max-w-[200px]">{title}</span>
       </nav>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12">
         <div class="space-y-3">
-          <div class="aspect-square rounded-2xl overflow-hidden bg-rose-50 border border-rose-100">
-            {imagen ? (
-              <img src={imagen} alt={title} class="w-full h-full object-cover" />
-            ) : (
-              <div class="w-full h-full flex items-center justify-center text-rose-200 text-6xl">💎</div>
-            )}
-          </div>
+          <button id="main-image-btn" class="w-full text-left">
+            <div class="aspect-square rounded-2xl overflow-hidden bg-rose-50 border border-rose-100 shadow-card group cursor-pointer relative">
+              {imagen ? (
+                <img id="main-product-image" src={imagen} alt={title} class="w-full h-full object-contain p-4 md:p-6 muted-gradient-pink group-hover:scale-105 transition-transform duration-500" />
+              ) : (
+                <div class="w-full h-full flex items-center justify-center text-rose-200 text-6xl muted-gradient-pink">💎</div>
+              )}
+              <div class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-300">
+                <span class="bg-white/80 backdrop-blur-sm text-rose-600 text-xs font-medium px-3 py-1.5 rounded-full shadow-sm">🔍 Ampliar</span>
+              </div>
+            </div>
+          </button>
           {galeriaArr.length > 0 && (
             <div class="flex gap-2 overflow-x-auto pb-2">
-              {galeriaArr.map((img: string) => (
-                <div class="w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden bg-rose-50 border border-rose-100 shrink-0">
-                  <img src={img} alt="" class="w-full h-full object-cover" loading="lazy" />
-                </div>
+              {[imagen, ...galeriaArr].filter(Boolean).map((img: string, i: number) => (
+                <button
+                  class="thumb-btn w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden bg-rose-50 border-2 shrink-0 transition-all duration-200 hover:border-rose-300 cursor-pointer"
+                  data-src={img}
+                >
+                  <img src={img} alt="" class="w-full h-full object-contain p-1 muted-gradient-pink" loading="lazy" />
+                </button>
               ))}
             </div>
           )}
@@ -50,39 +74,236 @@ try { galeriaArr = JSON.parse(galeria || '[]') } catch {}
 
         <div class="flex flex-col">
           <span class="text-xs font-medium text-rose-500 uppercase tracking-wider mb-1">{categoria}</span>
-          <h1 class="font-display text-2xl md:text-3xl text-rose-800 font-semibold mb-2">{title}</h1>
-          <p class="text-2xl md:text-3xl font-bold text-gold-600 mb-6">${precio} MXN</p>
+          <h1 class="font-display text-2xl md:text-3xl text-rose-800 font-semibold mb-1">{title}</h1>
+          {producto.id && (
+            <p class="text-xs text-rose-500 font-mono mb-2">SKU: NJ-{String(producto.id).padStart(4, '0')}</p>
+          )}
+          {presale === 1 && (
+            <span class="inline-flex items-center gap-1.5 bg-purple-100 text-purple-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3 border border-purple-200">
+              🔄 Preventa — 2 a 3 semanas
+            </span>
+          )}
+          {agotado === 1 && (
+            <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3 border border-red-200">
+              ❌ Agotado — Sin stock
+            </span>
+          )}
+          {tipo_oferta === 'precio' && descPct > 0 && (
+            <span class="inline-flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-full mb-3 shadow-sm">
+              -{descPct}% OFF
+            </span>
+          )}
+          {tipo_oferta === 'paquete' && paquete_texto && (
+            <span class="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full mb-3 shadow-sm">
+              {paquete_texto}
+            </span>
+          )}
+          <p class="text-2xl md:text-3xl font-bold text-gold-600 mb-4">
+            {showOfferPricing ? (
+              <><span class="line-through text-rose-400 text-lg md:text-xl font-normal mr-2">${precio} MXN</span> ${precio_oferta} MXN</>
+            ) : (
+              <>${precio} MXN</>
+            )}
+          </p>
 
-          <div class="prose prose-sm text-[#2D2D2D]/70 mb-8">
+          {tagsArr.length > 0 && (
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              {tagsArr.map((tag: string) => (
+                <span class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs text-rose-600 font-medium">{tag}</span>
+              ))}
+            </div>
+          )}
+
+          {opcionData && (
+            <div id="opcion-selector" data-opcion-nombre={opcionData.etiqueta} class="mb-4">
+              <label class="text-sm font-semibold text-rose-800 mb-1.5 block">{opcionData.etiqueta}:</label>
+              <div class="flex flex-wrap gap-1.5">
+                {opcionData.valores.map((valor, i) => (
+                  <button
+                    type="button"
+                    class={`opcion-btn px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer no-underline ${i === 0 ? 'bg-rose-700 text-white border-rose-700 shadow-sm' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`}
+                    data-valor={valor}
+                  >{valor}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div class="prose prose-sm text-rose-700 mb-6 leading-relaxed">
             <p>{descripcion}</p>
           </div>
 
-          <div class="flex flex-col gap-3 mt-auto">
-            <AddToCartBtn slug={slug} title={title} precio={precio} imagen={imagen || '/images/placeholder.svg'} />
+          {agotado !== 1 && (
+            <>
+              <div class="flex items-center gap-3 mb-6 p-3 bg-white rounded-xl border border-rose-50 shadow-sm" id="qty-container" data-unit-price={cartPrice}>
+                <span class="text-sm text-[#2D2D2D] font-medium">Cantidad:</span>
+                <div class="flex items-center gap-1">
+                  <button id="qty-dec" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-sm font-medium text-rose-600 transition-colors border-none cursor-pointer">−</button>
+                  <span id="qty-value" class="w-8 text-center text-sm font-medium">1</span>
+                  <button id="qty-inc" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-sm font-medium text-rose-600 transition-colors border-none cursor-pointer">+</button>
+                </div>
+                <span id="qty-total" class="text-sm text-rose-700 font-semibold ml-auto">${cartPrice} MXN</span>
+              </div>
 
-            <a
-              href={`https://wa.me/526181578134?text=${encodeURIComponent(`¡Hola! 🥰 Me interesa este producto de N&J Accesorios:
+              <div class="flex flex-col gap-3 mt-auto">
+                <AddToCartBtn slug={slug} title={title} precio={cartPrice} imagen={imagen || '/images/placeholder.svg'} oferta={ofertaLabel} />
 
-✨ ${title}
-💰 $${precio} MXN
-🔗 ${Astro.url.origin}/producto/${slug}
+                <button
+                  type="button"
+                  id="wa-consult-btn"
+                  class="btn-outline text-sm no-underline text-center flex items-center justify-center gap-2"
+                  data-whatsapp={whatsapp}
+                  data-slug={slug}
+                  data-title={title}
+                  data-price={waPriceText}
+                  data-origin={Astro.url.origin}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  Consultar por WhatsApp
+                </button>
+              </div>
+            </>
+          )}
 
-¿Me das más información? 😊`)}`}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-outline text-sm no-underline text-center flex items-center justify-center gap-2"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              Comprar por WhatsApp
-            </a>
-          </div>
+          {agotado === 1 && (
+            <div class="flex flex-col gap-3 mt-auto">
+              <button
+                type="button"
+                id="wa-agotado-btn"
+                class="w-full py-3 rounded-xl bg-rose-400 hover:bg-rose-500 text-white text-sm font-semibold no-underline text-center flex items-center justify-center gap-2 transition-all"
+                data-whatsapp={whatsapp}
+                data-slug={slug}
+                data-title={title}
+                data-price={waPriceText}
+                data-origin={Astro.url.origin}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                ❌ Preguntar por disponibilidad
+              </button>
+            </div>
+          )}
 
-          <div class="flex items-center gap-4 mt-6 pt-6 border-t border-rose-100 text-xs text-[#2D2D2D]/50">
-            <span class="flex items-center gap-1">📦 Envíos a toda México</span>
-            <span class="flex items-center gap-1">💳 Pago seguro</span>
+          <div class="grid grid-cols-2 gap-2 mt-6 pt-6 border-t border-rose-100 text-xs text-rose-500">
+            <span class="flex items-center gap-1.5 bg-rose-50 rounded-lg px-3 py-2">📍 Entrega en Durango</span>
+            <span class="flex items-center gap-1.5 bg-rose-50 rounded-lg px-3 py-2">💳 Pago seguro</span>
+            <span class="flex items-center gap-1.5 bg-rose-50 rounded-lg px-3 py-2">🔄 Preventa disponible</span>
+            <span class="flex items-center gap-1.5 bg-rose-50 rounded-lg px-3 py-2">📱 Confirma por WA</span>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  {relacionados.length > 0 && (
+    <section class="section-padding bg-white/50">
+      <div class="container-main">
+        <div class="section-header">
+          <span class="section-header-line"></span>
+          <h2 class="section-title">También te puede gustar</h2>
+        </div>
+        <ProductGrid productos={relacionados} whatsapp={whatsapp} />
+      </div>
+    </section>
+  )}
+
+  <div id="lightbox" class="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center">
+    <button id="lightbox-close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 backdrop-blur text-white flex items-center justify-center text-xl hover:bg-white/30 transition-colors border-none cursor-pointer">✕</button>
+    <img id="lightbox-image" src="" alt="" class="max-w-[90vw] max-h-[85vh] object-contain p-4 rounded-2xl" />
+  </div>
+  <StructuredData type="product" producto={{ title, descripcion, precio, slug, imagen }} />
 </Layout>
+
+<script>
+  const mainImg = document.getElementById('main-product-image')
+  const mainBtn = document.getElementById('main-image-btn')
+  const lightbox = document.getElementById('lightbox')
+  const lightboxImg = document.getElementById('lightbox-image')
+  const lightboxClose = document.getElementById('lightbox-close')
+  const qtyDec = document.getElementById('qty-dec')
+  const qtyInc = document.getElementById('qty-inc')
+  const qtyVal = document.getElementById('qty-value')
+  const qtyTotal = document.getElementById('qty-total')
+  const unitPrice = Number(document.getElementById('qty-container')?.dataset.unitPrice || 0)
+
+  function closeLightbox() {
+    lightbox.classList.add('opacity-0', 'pointer-events-none')
+    lightbox.classList.remove('opacity-100', 'pointer-events-auto')
+    document.body.style.overflow = ''
+  }
+
+  if (mainBtn && lightbox && lightboxImg) {
+    mainBtn.addEventListener('click', () => {
+      const src = mainImg?.getAttribute('src') || ''
+      if (src) {
+        lightboxImg.setAttribute('src', src)
+        lightbox.classList.remove('opacity-0', 'pointer-events-none')
+        lightbox.classList.add('opacity-100', 'pointer-events-auto')
+        document.body.style.overflow = 'hidden'
+      }
+    })
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox()
+    })
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightbox.classList.contains('pointer-events-none')) closeLightbox()
+    })
+  }
+
+  document.querySelectorAll('.thumb-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.src
+      if (mainImg && src) {
+        mainImg.setAttribute('src', src)
+      }
+      document.querySelectorAll('.thumb-btn').forEach(b => b.classList.remove('border-rose-400'))
+      btn.classList.add('border-rose-400')
+    })
+  })
+  if (document.querySelector('.thumb-btn')) {
+    document.querySelector('.thumb-btn').classList.add('border-rose-400')
+  }
+
+  document.querySelectorAll('.opcion-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.opcion-btn').forEach(b => {
+        b.classList.remove('bg-rose-700', 'text-white', 'border-rose-700', 'shadow-sm')
+        b.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200')
+      })
+      btn.classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-200')
+      btn.classList.add('bg-rose-700', 'text-white', 'border-rose-700', 'shadow-sm')
+    })
+  })
+
+  function getSelectedOption() {
+    const container = document.getElementById('opcion-selector')
+    if (!container) return null
+    const sel = container.querySelector('.opcion-btn.bg-rose-700')
+    return sel ? { nombre: container.dataset.opcionNombre, valor: sel.dataset.valor } : null
+  }
+
+  document.getElementById('wa-consult-btn')?.addEventListener('click', function () {
+    const d = this.dataset
+    const opcion = getSelectedOption()
+    const opcionText = opcion ? `\n🔘 ${opcion.nombre}: ${opcion.valor}` : ''
+    const msg = encodeURIComponent(`¡Hola! 🥰 Me interesa este producto de N&J Accesorios:\n\n✨ ${d.title}\n💰 ${d.price}${opcionText}\n🔗 ${d.origin}/producto/${d.slug}\n\n¿Me das más información? 😊`)
+    const utm = `utm_source=whatsapp&utm_medium=product_consult&utm_campaign=producto&utm_content=${d.slug}`
+    window.open(`https://wa.me/${d.whatsapp}?text=${msg}&${utm}`, '_blank')
+  })
+
+  document.getElementById('wa-agotado-btn')?.addEventListener('click', function () {
+    const d = this.dataset
+    const opcion = getSelectedOption()
+    const opcionText = opcion ? `\n🔘 ${opcion.nombre}: ${opcion.valor}` : ''
+    const msg = encodeURIComponent(`¡Hola! 🥰 Me interesa este producto pero veo que está agotado:\n\n✨ ${d.title}\n💰 ${d.price}${opcionText}\n🔗 ${d.origin}/producto/${d.slug}\n\n¿Sabrás cuándo estará disponible? 😊`)
+    window.open(`https://wa.me/${d.whatsapp}?text=${msg}`, '_blank')
+  })
+
+  let qty = 1
+  const updateQty = () => {
+    if (qtyVal) qtyVal.textContent = String(qty)
+    if (qtyTotal) qtyTotal.textContent = `$${unitPrice * qty} MXN`
+  }
+  if (qtyDec) qtyDec.addEventListener('click', () => { if (qty > 1) { qty--; updateQty() } })
+  if (qtyInc) qtyInc.addEventListener('click', () => { if (qty < 99) { qty++; updateQty() } })
+</script>

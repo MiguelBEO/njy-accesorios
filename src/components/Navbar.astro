@@ -1,36 +1,150 @@
 ---
 import CartIcon from './CartIcon.astro'
+const { whatsapp = '526181578134', siteLogo = '' } = Astro.props
+const waMsg = encodeURIComponent('¡Hola! 🥰 Me gustaría recibir información sobre sus productos. ¿Podrían ayudarme? 😊')
 ---
 
 <header class="bg-cream-100/95 backdrop-blur-md sticky top-0 z-40 border-b border-rose-100">
-  <div class="container-main flex items-center justify-between h-16 md:h-20">
+  <div class="container-main flex items-center justify-between h-14 md:h-16">
     <a href="/" class="flex items-center gap-2 no-underline">
-      <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-rose-300 to-gold-400 flex items-center justify-center text-white font-bold text-sm md:text-base shadow-sm">
-        N&J
-      </div>
-      <div class="hidden sm:block">
-        <p class="font-display text-sm md:text-base text-rose-800 leading-tight font-semibold">N&J Accesorios</p>
-        <p class="font-script text-[10px] md:text-xs text-gold-600 leading-tight -mt-0.5">Detalles que te hacen brillar</p>
+      {siteLogo && siteLogo !== '/images/placeholder.svg' ? (
+        <div class="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden bg-cream-50 ring-1 ring-rose-100 shrink-0">
+          <img src={siteLogo} alt="N&J" class="w-full h-full object-contain p-0.5" />
+        </div>
+      ) : (
+        <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-rose-300 to-gold-400 flex items-center justify-center text-white font-bold text-sm md:text-base shadow-sm shrink-0">
+          N&J
+        </div>
+      )}
+      <div class="max-sm:max-w-[180px]">
+        <p class="font-display text-sm sm:text-sm md:text-base text-rose-800 leading-tight font-semibold truncate">N&J Accesorios</p>
+        <p class="font-script text-[11px] sm:text-[10px] md:text-xs text-gold-600 leading-tight -mt-1 truncate">Detalles que te hacen brillar</p>
       </div>
     </a>
 
     <nav class="hidden md:flex items-center gap-6">
-      <a href="/" class="text-sm font-medium text-[#2D2D2D] hover:text-rose-500 transition-colors no-underline">Inicio</a>
-      <a href="/productos" class="text-sm font-medium text-[#2D2D2D] hover:text-rose-500 transition-colors no-underline">Catálogo</a>
-      <a href="/sobre-nosotros" class="text-sm font-medium text-[#2D2D2D] hover:text-rose-500 transition-colors no-underline">Sobre Nosotros</a>
+      <a href="/" class="nav-link text-sm font-medium text-rose-800 hover:text-rose-500 transition-colors no-underline">Inicio</a>
+      <a href="/productos" class="nav-link text-sm font-medium text-rose-800 hover:text-rose-500 transition-colors no-underline">Catálogo</a>
+      <a href="/sobre-nosotros" class="nav-link text-sm font-medium text-rose-800 hover:text-rose-500 transition-colors no-underline">Sobre Nosotros</a>
+      <a href="/envio-pagos" class="btn btn-sm text-white no-underline rounded-full px-4 font-medium gap-1.5 shadow-sm" style="min-height:0;height:34px;background:linear-gradient(135deg,#D47A94,#D4AF37);border:none;">
+        📦 Envío y Pagos
+      </a>
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href="https://instagram.com/accesoriosnyv" target="_blank" rel="noopener noreferrer" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-rose-50 transition-colors" aria-label="Instagram">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B3A4F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
-        </svg>
-      </a>
-      <div class="md:hidden">
+      <button id="menu-toggle" class="md:hidden w-9 h-9 flex items-center justify-center rounded-full hover:bg-rose-50 transition-colors bg-transparent border-none cursor-pointer" aria-label="Menú">
+        <svg id="menu-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B3A4F" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg id="menu-icon-close" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B3A4F" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="hidden md:block">
         <CartIcon />
       </div>
     </div>
   </div>
 </header>
+
+<div id="menu-overlay" class="fixed inset-0 bg-black/40 z-30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden"></div>
+
+<div id="menu-drawer" class="fixed top-0 left-0 bottom-0 w-72 z-40 bg-cream-100 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-out md:hidden flex flex-col">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-rose-100">
+    <div class="flex items-center gap-3">
+      {siteLogo && siteLogo !== '/images/placeholder.svg' ? (
+        <div class="w-8 h-8 rounded-full overflow-hidden bg-cream-50 ring-1 ring-rose-100 shrink-0">
+          <img src={siteLogo} alt="N&J" class="w-full h-full object-contain p-0.5" />
+        </div>
+      ) : (
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-300 to-gold-400 flex items-center justify-center text-white font-bold text-xs shadow-sm shrink-0">N&J</div>
+      )}
+      <div>
+        <p class="font-display text-sm text-rose-800 font-semibold leading-tight">N&J Accesorios</p>
+        <p class="font-script text-[10px] text-gold-600 leading-tight">Detalles que te hacen brillar</p>
+      </div>
+    </div>
+    <button id="menu-close-btn" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-rose-50 transition-colors bg-transparent border-none cursor-pointer" aria-label="Cerrar menú">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B3A4F" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+    <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-rose-800 hover:bg-rose-50 hover:text-rose-600 transition-colors no-underline" data-menu-link>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Inicio
+    </a>
+    <a href="/productos" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-rose-800 hover:bg-rose-50 hover:text-rose-600 transition-colors no-underline" data-menu-link>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Catálogo
+    </a>
+    <a href="/sobre-nosotros" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-rose-800 hover:bg-rose-50 hover:text-rose-600 transition-colors no-underline" data-menu-link>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Sobre Nosotros
+    </a>
+    <a href="/envio-pagos" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-rose-800 hover:bg-rose-50 hover:text-rose-600 transition-colors no-underline" data-menu-link>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="6" width="22" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+      📦 Envío y Pagos
+    </a>
+  </nav>
+
+  <div class="border-t border-rose-100 px-4 py-4">
+    <a href={`https://wa.me/${whatsapp}?text=${waMsg}`} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-rose-800 hover:bg-rose-50 hover:text-rose-600 transition-colors no-underline">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Contáctanos
+    </a>
+  </div>
+</div>
+
+<script>
+  const toggle = document.getElementById('menu-toggle')
+  const overlay = document.getElementById('menu-overlay')
+  const drawer = document.getElementById('menu-drawer')
+  const closeBtn = document.getElementById('menu-close-btn')
+  const iconOpen = document.getElementById('menu-icon-open')
+  const iconClose = document.getElementById('menu-icon-close')
+
+  function openMenu() {
+    overlay?.classList.remove('opacity-0', 'pointer-events-none')
+    overlay?.classList.add('opacity-100', 'pointer-events-auto')
+    drawer?.classList.remove('-translate-x-full')
+    drawer?.classList.add('translate-x-0')
+    iconOpen?.classList.add('hidden')
+    iconClose?.classList.remove('hidden')
+    document.body.style.overflow = 'hidden'
+  }
+
+  function closeMenu() {
+    overlay?.classList.add('opacity-0', 'pointer-events-none')
+    overlay?.classList.remove('opacity-100', 'pointer-events-auto')
+    drawer?.classList.add('-translate-x-full')
+    drawer?.classList.remove('translate-x-0')
+    iconOpen?.classList.remove('hidden')
+    iconClose?.classList.add('hidden')
+    document.body.style.overflow = ''
+  }
+
+  toggle?.addEventListener('click', () => {
+    if (drawer?.classList.contains('translate-x-0')) closeMenu()
+    else openMenu()
+  })
+  closeBtn?.addEventListener('click', closeMenu)
+  overlay?.addEventListener('click', closeMenu)
+  document.querySelectorAll('[data-menu-link]').forEach(el => el.addEventListener('click', closeMenu))
+</script>
+
+<style>
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #E8A0B4, #D4AF37);
+    border-radius: 1px;
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after {
+    width: 100%;
+  }
+</style>

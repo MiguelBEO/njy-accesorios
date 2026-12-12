@@ -14,23 +14,41 @@
 
 ### Admin Panel
 - **URL:** https://njy-accesorios.pages.dev/admin
-- **Usuario:** NoraWrite
-- **Contraseña:** lcdll22
-- Secciones: Dashboard, Productos (CRUD), Categorías (CRUD), Configuración
+- **Credenciales:** se guardan en la tabla `settings` de D1 (`admin_user`, `admin_pass`). No se versionan.
+- Cambiar la contraseña desde **Configuración** después del primer login.
+- Secciones: Dashboard, Productos (CRUD+imágenes), Categorías (CRUD), Configuración (CRUD+imágenes+WhatsApp)
+- Sidebar siempre visible en desktop (fijo a la izquierda), drawer deslizante en mobile
+- Top bar solo muestra hamburger + brand + logout; logout label oculto en mobile (solo icono)
+- En desktop, top bar tiene `margin-left: 260px` para no solaparse con el sidebar
+
+### Imágenes
+- Subida drag-and-drop desde ProductForm y SettingsPage → `POST /api/upload` → guarda BLOB en tabla `images` de D1
+- Sirve por `GET /api/images/[id]` con `Cache-Control: public, max-age=31536000, immutable`
+- Tipos permitidos: JPEG, PNG, WebP, GIF, AVIF — Máx 5MB
+- Fallback a URL externa si se pega una URL directamente
+- Fondos: `object-contain` + gradiente rose/cream para transparentes y PNGs
+- `saveImage` almacena como `ArrayBuffer` (vía `.buffer.slice()`) para compatibilidad D1
+- `GET /api/images/[id]` convierte robustamente: `ArrayBuffer` → `Uint8Array`, maneja `byteOffset`
 
 ### Estructura del proyecto
 ```
 njy-accesorios/
 ├── src/
 │   ├── lib/
-│   │   ├── db.ts           # Funciones D1 (productos, categorías, settings)
+│   │   ├── db.ts           # Funciones D1 (productos, categorías, settings, imágenes)
 │   │   └── auth.ts         # Login/logout/validación de sesión
 │   ├── pages/
 │   │   ├── index.astro     # Inicio (SSR, datos desde D1)
 │   │   ├── productos.astro # Catálogo con filtros
 │   │   ├── producto/[slug].astro  # Detalle de producto
 │   │   ├── sobre-nosotros.astro   # Sobre la marca
-│   │   ├── api/            # API routes (login, CRUD productos/categorías/settings)
+│   │   ├── api/
+│   │   │   ├── auth/login.ts, logout.ts, me.ts
+│   │   │   ├── products/index.ts, [slug].ts
+│   │   │   ├── categories/index.ts, [slug].ts
+│   │   │   ├── settings/index.ts
+│   │   │   ├── upload.ts           # POST: subir imagen a D1
+│   │   │   └── images/[id].ts      # GET: servir imagen con cache
 │   │   └── admin/[...path].astro  # Admin SPA shell
 │   ├── components/
 │   │   ├── admin/          # React components del admin (9 archivos)
@@ -38,7 +56,7 @@ njy-accesorios/
 │   │   └── ProductCard, ProductGrid
 │   ├── layouts/Layout.astro
 │   └── styles/global.css
-├── db/schema.sql           # Esquema D1
+├── db/schema.sql           # Esquema D1 (products, categories, settings, sessions, images)
 ├── wrangler.toml           # Config Cloudflare (binding D1)
 ├── astro.config.mjs        # output: 'server', adapter: @astrojs/cloudflare
 └── package.json
@@ -58,7 +76,7 @@ njy-accesorios/
 ### D1 Database
 - **Nombre:** njy-db
 - **ID:** 6dc110f1-5390-4fb8-8ae3-61396f104def
-- **Tablas:** products, categories, settings, sessions
+- **Tablas:** products, categories, settings, sessions, images
 - **Binding:** DB (configurado en Pages dashboard)
 
 ### Build

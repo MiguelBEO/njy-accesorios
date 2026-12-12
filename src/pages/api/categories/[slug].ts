@@ -33,6 +33,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     const updates: any = {}
     if (body.title !== undefined) updates.title = body.title
     if (body.descripcion !== undefined) updates.descripcion = body.descripcion
+    if (body.icon !== undefined) updates.icon = body.icon
 
     const success = await updateCategory(db, params.slug!, updates)
     if (!success) {

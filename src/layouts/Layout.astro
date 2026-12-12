@@ -1,17 +1,27 @@
 ---
+import '@/styles/global.css'
+import '@/styles/custom.css'
+import '@/styles/kawaii-shell.css'
 import Navbar from '@/components/Navbar.astro'
 import Footer from '@/components/Footer.astro'
 import WhatsAppFloat from '@/components/WhatsAppFloat.astro'
 import MobileTabBar from '@/components/MobileTabBar.astro'
-import CartIcon from '@/components/CartIcon.astro'
 import CartDrawer from '@/components/CartDrawer.astro'
+import StructuredData from '@/components/StructuredData.astro'
+import { getSetting } from '@/lib/db'
 
 export interface Props {
   title?: string
   descripcion?: string
+  canonical?: string
+  image?: string
 }
 
-const { title = 'N&J Accesorios y Belleza', descripcion = 'Descubre nuestra colección de accesorios y belleza. Collares, anillos, labiales y más. Detalles que te hacen brillar ✨' } = Astro.props
+const { title = 'N&J Accesorios y Belleza', descripcion = 'Descubre nuestra colección de accesorios y belleza. Collares, anillos, labiales y más. Detalles que te hacen brillar ✨', canonical, image } = Astro.props
+const db = Astro.locals?.runtime?.env?.DB
+const whatsapp = db ? (await getSetting(db, 'whatsapp')) || '526181578134' : '526181578134'
+const siteLogo = db ? (await getSetting(db, 'site_logo')) || '' : ''
+const waChannelUrl = db ? (await getSetting(db, 'wa_channel_url')) || 'https://whatsapp.com/channel/0029Vb8tmRA9mrGkiMRWKF0M' : 'https://whatsapp.com/channel/0029Vb8tmRA9mrGkiMRWKF0M'
 ---
 
 <!DOCTYPE html>
@@ -24,24 +34,30 @@ const { title = 'N&J Accesorios y Belleza', descripcion = 'Descubre nuestra cole
   <meta property="og:title" content={title} />
   <meta property="og:description" content={descripcion} />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/images/og-image.jpg" />
-  <meta name="instagram:profile" content="@accesoriosnyv" />
+  <meta property="og:image" content={image || '/images/og-image.jpg'} />
+  <meta property="og:url" content={canonical || Astro.url.href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={descripcion} />
+  <meta name="twitter:image" content={image || '/images/og-image.jpg'} />
+  {canonical && <link rel="canonical" href={canonical} />}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>{title}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
 </head>
 <body class="min-h-screen flex flex-col pb-16 md:pb-0">
-  <Navbar />
-  <CartIcon />
+  <Navbar whatsapp={whatsapp} siteLogo={siteLogo} />
 
   <main class="flex-1">
     <slot />
   </main>
 
-  <Footer />
-  <WhatsAppFloat />
-  <MobileTabBar />
-  <CartDrawer />
+  <Footer whatsapp={whatsapp} siteLogo={siteLogo} waChannelUrl={waChannelUrl} />
+  <WhatsAppFloat whatsapp={whatsapp} />
+  <MobileTabBar whatsapp={whatsapp} />
+  <CartDrawer whatsapp={whatsapp} />
+  <StructuredData type="organization" whatsapp={whatsapp} />
 </body>
 </html>

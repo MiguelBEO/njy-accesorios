@@ -7,8 +7,9 @@ import ProductForm from './ProductForm'
 import CategoryList from './CategoryList'
 import CategoryForm from './CategoryForm'
 import SettingsPage from './SettingsPage'
+import WhatsAppSubscribers from './WhatsAppSubscribers'
 
-type Page = 'dashboard' | 'productos' | 'producto-nuevo' | 'producto-editar' | 'categorias' | 'categoria-nueva' | 'categoria-editar' | 'configuracion'
+type Page = 'dashboard' | 'productos' | 'producto-nuevo' | 'producto-editar' | 'categorias' | 'categoria-nueva' | 'categoria-editar' | 'whatsapp-subs' | 'configuracion'
 
 export default function AdminApp() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null)
@@ -43,9 +44,12 @@ export default function AdminApp() {
 
   const navigate = (p: Page, slug?: string) => {
     setPage(p)
-    if (slug) setEditSlug(slug)
-    else setEditSlug(null)
+    setEditSlug(null)
     setEditCatSlug(null)
+    if (slug) {
+      if (p === 'categoria-editar') setEditCatSlug(slug)
+      else setEditSlug(slug)
+    }
     setTrigger(t => t + 1)
   }
 
@@ -70,7 +74,7 @@ export default function AdminApp() {
   const renderPage = () => {
     switch (page) {
       case 'dashboard':
-        return <Dashboard key={`d-${trigger}`} />
+        return <Dashboard key={`d-${trigger}`} onNavigate={navigate} />
       case 'productos':
         return <ProductList key={`pl-${trigger}`} onNew={() => navigate('producto-nuevo')} onEdit={(slug) => navigate('producto-editar', slug)} />
       case 'producto-nuevo':
@@ -83,6 +87,8 @@ export default function AdminApp() {
         return <CategoryForm key={`cn-${trigger}`} onSave={() => navigate('categorias')} onCancel={() => navigate('categorias')} />
       case 'categoria-editar':
         return <CategoryForm key={`ce-${editCatSlug}-${trigger}`} slug={editCatSlug!} onSave={() => navigate('categorias')} onCancel={() => navigate('categorias')} />
+      case 'whatsapp-subs':
+        return <WhatsAppSubscribers key={`ws-${trigger}`} />
       case 'configuracion':
         return <SettingsPage key={`s-${trigger}`} onSaved={refresh} />
       default:

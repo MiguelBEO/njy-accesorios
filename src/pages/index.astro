@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import ProductGrid from '@/components/ProductGrid.astro'
+import '@/styles/kawaii.css'
 import { getProducts, getFeaturedProducts, getCategories, getSetting } from '@/lib/db'
 
 const db = Astro.locals.runtime.env.DB
@@ -9,83 +10,73 @@ const destacados = await getFeaturedProducts(db)
 const categoriasList = await getCategories(db)
 const siteName = await getSetting(db, 'site_name') || 'N&J Accesorios y Belleza'
 const siteTagline = await getSetting(db, 'site_tagline') || 'Detalles que te hacen brillar'
+const whatsapp = await getSetting(db, 'whatsapp') || '526181578134'
+const waMsg = encodeURIComponent('¡Hola! 🥰 Me gustaría recibir información sobre sus productos. ¿Podrían ayudarme? 😊')
 ---
 
 <Layout title={`${siteName} - ${siteTagline}`}>
-  <section class="relative overflow-hidden bg-gradient-to-b from-rose-50 to-cream-100 pt-8 md:pt-16 pb-12 md:pb-20">
-    <div class="container-main text-center">
-      <div class="max-w-3xl mx-auto">
-        <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 text-xs font-medium px-3 py-1 rounded-full mb-4">
-          <span class="w-1.5 h-1.5 rounded-full bg-gold-500 animate-pulse"></span>
-          Nueva Colección 2026
-        </div>
-        <h1 class="font-display text-4xl md:text-6xl lg:text-7xl text-rose-800 leading-tight mb-4">
-          Detalles que te
-          <span class="text-gold-500 block md:inline">hacen brillar</span>
-        </h1>
-        <p class="font-script text-xl md:text-2xl text-gold-600 mb-6">{siteName}</p>
-        <p class="text-[#2D2D2D]/70 text-sm md:text-base max-w-xl mx-auto mb-8">
-          Descubre nuestra colección de accesorios y belleza. Collares, anillos, labiales y más,
-          cuidadosamente seleccionados para ti.
-        </p>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <a href="/productos" class="btn-primary text-sm no-underline inline-flex items-center gap-2">
+  <div class="kawaii">
+
+    <section class="k-hero">
+      <svg class="float" style="width:88px;top:16px;left:4%" viewBox="0 0 64 64" fill="none"><path d="M9 29a21 17 0 0 1 18-16 5 5 0 0 1 3 4l6 11a8 8 0 0 1-9 9L17 35a5 5 0 0 1-2 2z" fill="#F58BB4" stroke="#EF5C8E" stroke-width="3" stroke-linejoin="round"></path><rect x="4" y="30" width="11" height="20" rx="4.5" fill="#F58BB4" stroke="#EF5C8E" stroke-width="3"></rect><path d="M7 35l-4 3 4 7M14 35l4 3-4 7" stroke="#EF5C8E" stroke-width="3" stroke-linecap="round"></path></svg>
+      <svg class="float" style="width:80px;top:52px;right:4%" viewBox="0 0 64 64" fill="none"><path d="M14 14h36a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#F58BB4" stroke="#EF5C8E" stroke-width="3"></path><path d="M22 26V18a10 10 0 0 1 20 0v8" fill="none" stroke="#EF5C8E" stroke-width="3"></path><path d="M32 32c-2.5-2.6-5.6-1.6-5.6 1.2 0 3.2 5.6 6.7 5.6 6.7s5.6-3.5 5.6-6.7C37.6 30.4 34.5 29.4 32 32z" fill="#fff"></path></svg>
+      <svg class="float" style="width:26px;top:8px;right:24%" viewBox="0 0 64 64" fill="none"><path d="M32 6l9 17 17 9-17 9-9 17-9-17-17-9 17-9z" fill="#F58BB4"></path></svg>
+      <svg class="float" style="width:22px;top:46px;left:20%" viewBox="0 0 64 64" fill="none"><path d="M32 6l9 17 17 9-17 9-9 17-9-17-17-9 17-9z" fill="#EF5C8E"></path></svg>
+      <svg class="float" style="width:20px;bottom:26px;left:13%" viewBox="0 0 64 64" fill="none"><path d="M22 10l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#D4AF37"></path></svg>
+      <svg class="float" style="width:28px;bottom:14px;right:17%" viewBox="0 0 64 64" fill="none"><path d="M32 55S7 40 7 24a15 15 0 0 1 15-15c4 0 8 3 10 6 2-3 6-6 10-6a15 15 0 0 1 15 15c0 16-25 31-25 31z" fill="#EF5C8E"></path></svg>
+      <div class="container-main relative z-10">
+        <span class="k-pill"><svg viewBox="0 0 64 64" style="width:15px;height:15px" fill="#EF5C8E"><path d="M32 55S7 40 7 24a15 15 0 0 1 15-15c4 0 8 3 10 6 2-3 6-6 10-6a15 15 0 0 1 15 15c0 16-25 31-25 31z"></path></svg> Nueva Colección 2026</span>
+        <div class="k-brandline">{siteTagline}</div>
+        <h1>Encuentra tu <span class="k-gold">toque</span> ideal</h1>
+        <p class="k-sub">Descubre nuestra colección de accesorios y belleza. Collares, anillos, labiales y más, cuidadosamente seleccionados para ti.</p>
+        <div class="k-cta">
+          <a href="/productos" class="btn-primary kai-btn no-underline inline-flex items-center gap-2">
             Ver Catálogo
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <a href="https://wa.me/526181578134" target="_blank" rel="noopener noreferrer" class="btn-outline text-sm no-underline inline-flex items-center gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <a href={`https://wa.me/${whatsapp}?text=${waMsg}&utm_source=whatsapp&utm_medium=hero_button&utm_campaign=contacto`} target="_blank" rel="noopener noreferrer" class="btn-outline kai-btn no-underline inline-flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path></svg>
             Escríbenos
           </a>
         </div>
       </div>
-    </div>
-    <div class="absolute top-10 left-10 w-20 h-20 rounded-full bg-rose-200/30 blur-3xl"></div>
-    <div class="absolute bottom-10 right-10 w-32 h-32 rounded-full bg-gold-300/20 blur-3xl"></div>
-  </section>
+    </section>
 
-  <section class="py-10 md:py-14">
-    <div class="container-main">
-      <h2 class="section-title mb-8">Categorías</h2>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a href="/productos" class="px-5 py-2.5 rounded-full bg-white border border-rose-100 text-sm font-medium text-[#2D2D2D] hover:bg-rose-50 hover:border-rose-200 transition-colors no-underline shadow-sm">
-          Todas
-        </a>
-        {categoriasList.map(cat => (
-          <a
-            href={`/productos?categoria=${cat.slug}`}
-            class="px-5 py-2.5 rounded-full bg-white border border-rose-100 text-sm font-medium text-[#2D2D2D] hover:bg-rose-50 hover:border-rose-200 transition-colors no-underline capitalize shadow-sm"
-          >
-            {cat.title}
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  {destacados.length > 0 && (
-    <section class="py-10 md:py-14 bg-white/50">
+    <section class="k-section">
       <div class="container-main">
-        <h2 class="section-title mb-8">✨ Productos Destacados</h2>
-        <ProductGrid productos={destacados} />
-        <div class="text-center mt-8">
-          <a href="/productos" class="btn-outline text-sm no-underline inline-flex items-center gap-2">
-            Ver todos los productos
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
+        <div class="k-sec-head" style="justify-content:center">
+          <h2 class="k-sec-title"><span class="k-dot"></span>Categorías</h2>
+        </div>
+        <div class="k-chiprow">
+          <a href="/productos" class="k-chip on">🌟 Todas</a>
+          {categoriasList.map(cat => (
+            <a href={`/productos?categoria=${cat.slug}`} class="k-chip"><span>{cat.icon || '💎'}</span> {cat.title}</a>
+          ))}
         </div>
       </div>
     </section>
-  )}
 
-  <section class="py-10 md:py-14">
-    <div class="container-main text-center">
-      <h2 class="section-title mb-2">Síguenos en Instagram</h2>
-      <p class="font-script text-lg text-gold-600 mb-6">@accesoriosnyv</p>
-      <a href="https://instagram.com/accesoriosnyv" target="_blank" rel="noopener noreferrer" class="btn-gold text-sm no-underline inline-flex items-center gap-2">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-        @accesoriosnyv
-      </a>
-    </div>
-  </section>
+    {destacados.length > 0 && (
+      <section class="k-section">
+        <div class="container-main">
+          <div class="k-sec-head">
+            <h2 class="k-sec-title"><span class="k-dot"></span>Productos Destacados</h2>
+            <a href="/productos" class="k-viewall">Ver todos →</a>
+          </div>
+          <ProductGrid productos={destacados.slice(0, 4)} whatsapp={whatsapp} />
+        </div>
+      </section>
+    )}
+
+    <section class="k-section">
+      <div class="container-main">
+        <div class="k-promo-card">
+          <h3>Envíos y pagos fáciles ♡</h3>
+          <p>Entregas en Durango, envío a domicilio y pago en efectivo, SPEI o tarjetas. Confirmación por WhatsApp, sin complicaciones.</p>
+          <a href="/envio-pagos" class="k-btn-wa">Ver Envío y Pagos →</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
 </Layout>
